@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home - Handwritten Document Scanner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        header {
+            background: #333;
+            color: #fff;
+            padding-top: 30px;
+            min-height: 70px;
+            border-bottom: #fff 3px solid;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            text-align: center;
+            margin: 0;
+        }
+        .main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            text-align: center;
+        }
+        .main h2 {
+            margin: 0;
+        }
+        .main a {
+            display: inline-block;
+            font-size: 18px;
+            color: #333;
+            text-decoration: none;
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .main a:hover {
+            background: #ddd;
+        }
+        footer {
+            text-align: center;
+            padding: 10px;
+            background: #333;
+            color: #fff;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Handwritten Document Scanner</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main">
+            <div>
+                <h2>Welcome to the Handwritten Document Scanner</h2>
+                <p>Upload your handwritten documents and extract the text.</p>
+                <a href="{% url 'upload_document' %}">Upload Document</a>
+                <a href="{% url 'document_list' %}">View Documents</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Handwritten Document Scanner</p>
+    </footer>
+</body>
+</html>

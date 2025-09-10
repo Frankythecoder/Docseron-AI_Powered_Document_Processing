@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Document List</title>
+</head>
+<body>
+    <h1>Document List</h1>
+    <ul>
+        {% for document in documents %}
+            <li>
+                {% if document.image.url|lower|slice:"-4:" == ".pdf" %}
+                    <a href="{{ document.image.url }}">View PDF</a>
+                {% else %}
+                    <img src="{{ document.image.url }}" alt="Document Image" width="200"/>
+                {% endif %}
+                <p>Extracted Text: {{ document.extracted_text }}</p>
+                <form method="post" action="{% url 'document_delete' document.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this document?');">Delete</button>
+                </form>
+            </li>
+        {% empty %}
+            <li>No documents available.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'upload_document' %}">Upload New Document</a>
+    <br/>
+    <a href="{% url 'home' %}">Back to Home</a>
+</body>
+</html>

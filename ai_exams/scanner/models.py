@@ -1,0 +1,16 @@
+from django.db import models
+from django.core.files.storage import default_storage
+
+class Document(models.Model):
+    image = models.FileField(upload_to='documents/')
+    extracted_text = models.TextField(blank=True, null=True) 
+
+    def __str__(self):
+        return self.image.name
+
+    def delete(self, using=None, keep_parents=False):
+        # Remove associated file from storage before deleting the model
+        image_path = self.image.name
+        super().delete(using=using, keep_parents=keep_parents)
+        if image_path and default_storage.exists(image_path):
+            default_storage.delete(image_path)

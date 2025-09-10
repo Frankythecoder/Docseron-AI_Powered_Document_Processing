@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Detail</title>
+    <style>
+        .document-container {
+            margin: 20px;
+        }
+        .pdf-viewer {
+            width: 100%;
+            height: 800px;
+            border: none;
+        }
+        .image-viewer {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="document-container">
+        <h1>Document Detail</h1>
+        <p><strong>Document ID:</strong> {{ document.id }}</p>
+        <p><strong>File Name:</strong> {{ document.image.name }}</p>
+        
+        {% if document.image.url|lower|slice:"-4:" == ".pdf" %}
+            <iframe class="pdf-viewer" src="{{ document.image.url }}" title="PDF Document">
+                Your browser does not support PDFs. <a href="{{ document.image.url }}">Download the PDF</a>.
+            </iframe>
+        {% else %}
+            <img class="image-viewer" src="{{ document.image.url }}" alt="Document {{ document.id }}"/>
+        {% endif %}
+
+        <h2>Extracted Text</h2>
+        <p>{{ document.extracted_text|linebreaks }}</p>
+        <form method="post" action="{% url 'document_delete' document.pk %}" style="margin-top: 12px;">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Delete this document?');">Delete</button>
+        </form>
+        <a href="{% url 'document_list' %}">Back to Document List</a> |
+        <a href="{% url 'home' %}">Back to Home</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM fully loaded and parsed');
+        });
+    </script>
+</body>
+</html>

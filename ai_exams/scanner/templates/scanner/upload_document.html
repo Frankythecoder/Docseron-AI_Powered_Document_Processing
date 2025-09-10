@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Document</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        function checkTaskStatus(task_id, document_id) {
+            $.ajax({
+                url: '/scanner/task_status/' + task_id + '/',
+                success: function(data) {
+                    if (data.status === 'SUCCESS') {
+                        // Redirect in the same tab to the document detail page
+                        window.location.href = '/scanner/documents/' + document_id + '/';
+                        return;
+                    } else if (data.status === 'FAILURE') {
+                        $('#success-message').html('Processing failed. Please try again later.');
+                        $('#result-link').hide();
+                    } else {
+                        // Continue polling
+                        setTimeout(function() {
+                            checkTaskStatus(task_id, document_id);
+                        }, 2000);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error checking task status:', status, error);
+                    $('#success-message').html('Error checking task status. Please try again later.');
+                    $('#result-link').hide();
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            $('form').submit(function(event) {
+                event.preventDefault();
+                var formData = new FormData(this);
+                $.ajax({
+                    url: '{% url "upload_document" %}',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(data) {
+                        $('#upload-message').show();
+                        $('#success-message').text('Processing your document, please wait...');
+                        $('#result-link').hide(); // Hide the result link initially
+                        checkTaskStatus(data.task_id, data.document_id);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error uploading document:', status, error);
+                        $('#success-message').html('Error uploading document. Please try again later.');
+                        $('#result-link').hide();
+                    }
+                });
+            });
+        });
+    </script>
+    <style>
+        #result-link {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload Document</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Upload</button>
+    </form>
+    
+    <!-- Success message and result link -->
+    <div id="upload-message" style="display: none;">
+        <p id="success-message"></p>
+        <a id="result-link"></a>
+    </div>
+    <a href="{% url 'home' %}">Back to Home</a>
+</body>
+</html>
+
+
