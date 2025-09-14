@@ -53,3 +53,5 @@ __init__.py
 
 .env
 **/.env
+
+**/node_modules/

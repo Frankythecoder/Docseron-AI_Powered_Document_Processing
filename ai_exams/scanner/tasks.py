@@ -9,6 +9,7 @@ from scanner import models
 def _load_dotenv_if_present():
     # Minimal .env loader (avoids extra dependency)
     env_path = Path(__file__).resolve().parents[2] / '.env'
+    env_path = Path(__file__).resolve().parents[1] / '.env'
     if env_path.exists():
         with env_path.open('r', encoding='utf-8') as file:
             for line in file:
