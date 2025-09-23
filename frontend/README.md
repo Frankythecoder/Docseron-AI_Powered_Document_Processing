@@ -15,7 +15,7 @@ A full-stack web application for uploading, processing, and extracting text from
 ---
 
 ## Tech Stack
-- **Backend:** Django, Celery, Redis, Pillow, PyTesseract, PyPDF2, django-cors-headers, boto3
+- **Backend:** Django, Celery, Redis, Pillow, AWS-Textract, PyPDF2, django-cors-headers, boto3
 - **Frontend:** React, Vite, TypeScript, Material-UI, Axios, React Router
 
 ---
