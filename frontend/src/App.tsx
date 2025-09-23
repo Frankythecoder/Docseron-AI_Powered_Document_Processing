@@ -77,44 +77,74 @@ function UploadDocument() {
   };
 
   return (
-    <Box p={4}>
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 500, mx: 'auto', background: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' }}>
-        <Typography variant="h4" color="primary" gutterBottom>Upload Document</Typography>
-        <form onSubmit={handleUpload}>
-          <Button
-            variant="contained"
-            component="label"
-            startIcon={<UploadFileIcon />}
-            sx={{ mb: 2 }}
-            fullWidth
-            color="secondary"
-          >
-            Choose File
-            <input
-              type="file"
-              hidden
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/*,.pdf"
-            />
-          </Button>
-          {selectedFile && <Typography variant="body2">Selected: {selectedFile.name}</Typography>}
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            fullWidth
-            disabled={uploading}
-            sx={{ mt: 2 }}
-          >
-            Upload
-          </Button>
+    <Container maxWidth="sm" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+      <Paper elevation={6} sx={{ p: 5, width: '100%', borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' }}>
+        <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
+          Upload Document
+        </Typography>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+          Select an image or PDF to extract text using AI.
+        </Typography>
+        <form onSubmit={handleUpload} style={{ width: '100%' }}>
+          <Grid container spacing={2} alignItems="center" justifyContent="center">
+            <Grid item xs={12} sm={8}>
+              <Button
+                variant="outlined"
+                component="label"
+                startIcon={<UploadFileIcon />}
+                fullWidth
+                color="secondary"
+                sx={{ fontWeight: 600, py: 1.5 }}
+                disabled={uploading}
+              >
+                {selectedFile ? 'Change File' : 'Choose File'}
+                <input
+                  type="file"
+                  hidden
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*,.pdf"
+                />
+              </Button>
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth
+                sx={{ fontWeight: 600, py: 1.5 }}
+                disabled={uploading || !selectedFile}
+              >
+                {uploading ? 'Uploading...' : 'Upload'}
+              </Button>
+            </Grid>
+            {selectedFile && (
+              <Grid item xs={12}>
+                <Typography variant="body2" align="center" sx={{ color: 'text.secondary' }}>
+                  Selected: <b>{selectedFile.name}</b>
+                </Typography>
+              </Grid>
+            )}
+            {uploading && (
+              <Grid item xs={12}>
+                <LinearProgress sx={{ mt: 1, borderRadius: 2, height: 8 }} value={progress} variant="determinate" />
+              </Grid>
+            )}
+            {status && (
+              <Grid item xs={12}>
+                <Alert sx={{ mt: 2 }} severity="info">{status}</Alert>
+              </Grid>
+            )}
+            {error && (
+              <Grid item xs={12}>
+                <Alert sx={{ mt: 2 }} severity="error">{error}</Alert>
+              </Grid>
+            )}
+          </Grid>
         </form>
-        {uploading && <LinearProgress sx={{ mt: 2 }} value={progress} variant="determinate" />}
-        {status && <Alert sx={{ mt: 2 }} severity="info">{status}</Alert>}
-        {error && <Alert sx={{ mt: 2 }} severity="error">{error}</Alert>}
       </Paper>
-    </Box>
+    </Container>
   );
 }
 
@@ -137,47 +167,71 @@ function DocumentList() {
   }, []);
 
   return (
-    <Box p={4}>
-      <Typography variant="h4" color="secondary" gutterBottom>Document List</Typography>
-      {loading && <LinearProgress sx={{ mb: 2 }} />}
-      {error && <Alert severity="error">{error}</Alert>}
-      <Grid container spacing={3}>
-        {documents.map(doc => (
-          <Grid item xs={12} sm={6} md={4} key={doc.id}>
-            <Card sx={{ background: 'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)' }}>
-              {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
+    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
+      <Box p={2}>
+        <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
+          Document List
+        </Typography>
+        {loading && <LinearProgress sx={{ mb: 2 }} />}
+        {error && <Alert severity="error">{error}</Alert>}
+        <Grid container spacing={4} justifyContent="center">
+          {documents.map(doc => (
+            <Grid item xs={12} sm={6} md={4} key={doc.id}>
+              <Card sx={{ borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)', minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
+                  <CardContent sx={{ textAlign: 'center', pt: 4 }}>
+                    <DescriptionIcon color="primary" sx={{ fontSize: 48, mb: 1 }} />
+                    <Typography variant="body2">PDF File</Typography>
+                    <Button href={doc.image_url} target="_blank" rel="noopener" variant="outlined" color="primary" sx={{ mt: 1 }}>
+                      View PDF
+                    </Button>
+                  </CardContent>
+                ) : (
+                  <CardMedia
+                    component="img"
+                    height="180"
+                    image={doc.image_url}
+                    alt={doc.file_name}
+                    sx={{ objectFit: 'cover', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                  />
+                ))}
                 <CardContent>
-                  <Typography variant="body2">PDF File</Typography>
-                  <Button href={doc.image_url} target="_blank" rel="noopener" variant="outlined" color="primary">View PDF</Button>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>ID: {doc.id}</Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Extracted Text: {doc.extracted_text?.slice(0, 80) || 'None'}{doc.extracted_text && doc.extracted_text.length > 80 ? '...' : ''}
+                  </Typography>
+                  <Box display="flex" justifyContent="space-between" alignItems="center">
+                    <Button
+                      component={Link}
+                      to={`/detail/${doc.id}`}
+                      variant="contained"
+                      color="primary"
+                      startIcon={<DescriptionIcon />}
+                      sx={{ fontWeight: 600, flex: 1, mr: 1 }}
+                    >
+                      Details
+                    </Button>
+                    {doc.image_url && doc.image_url.toLowerCase().endsWith('.pdf') && (
+                      <Button
+                        href={doc.image_url}
+                        target="_blank"
+                        rel="noopener"
+                        variant="outlined"
+                        color="secondary"
+                        sx={{ fontWeight: 600, flex: 1 }}
+                      >
+                        PDF
+                      </Button>
+                    )}
+                  </Box>
                 </CardContent>
-              ) : (
-                <CardMedia
-                  component="img"
-                  height="180"
-                  image={doc.image_url}
-                  alt={doc.file_name}
-                />
-              ))}
-              <CardContent>
-                <Typography variant="subtitle1" fontWeight={700}>ID: {doc.id}</Typography>
-                <Typography variant="body2" sx={{ mb: 1 }}>Extracted Text: {doc.extracted_text?.slice(0, 80) || 'None'}{doc.extracted_text && doc.extracted_text.length > 80 ? '...' : ''}</Typography>
-                <Button
-                  component={Link}
-                  to={`/detail/${doc.id}`}
-                  variant="contained"
-                  color="primary"
-                  startIcon={<DescriptionIcon />}
-                  sx={{ mr: 1 }}
-                >
-                  Details
-                </Button>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-      {(!loading && documents.length === 0) && <Alert severity="info" sx={{ mt: 2 }}>No documents available.</Alert>}
-    </Box>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+        {(!loading && documents.length === 0) && <Alert severity="info" sx={{ mt: 4, fontWeight: 600 }}>No documents available.</Alert>}
+      </Box>
+    </Container>
   );
 }
 
@@ -221,46 +275,63 @@ function DocumentDetail() {
   if (!doc) return null;
 
   return (
-    <Box p={4}>
-      <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/list')} sx={{ mb: 2 }}>Back to List</Button>
-      <Paper elevation={3} sx={{ p: 4, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
-        <Typography variant="h4" color="primary" gutterBottom>Document Detail</Typography>
-        <Typography variant="subtitle1">ID: {doc.id}</Typography>
-        <Typography variant="subtitle2">File Name: {doc.file_name}</Typography>
-        {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
-          <Box mt={2}>
-            <iframe src={doc.image_url} title="PDF Document" width="100%" height="500px" style={{ border: 'none' }} />
-          </Box>
-        ) : (
-          <Box mt={2}>
-            <img src={doc.image_url} alt={doc.file_name} style={{ maxWidth: '100%', height: 'auto' }} />
-          </Box>
-        ))}
-        <Box mt={3}>
-          <Typography variant="h6">Extracted Text</Typography>
-          <Typography variant="body1" sx={{ whiteSpace: 'pre-line', background: '#f5f5f5', p: 2, borderRadius: 2 }}>{doc.extracted_text || 'None'}</Typography>
-        </Box>
-        <Box mt={3}>
-          <Button
-            variant="contained"
-            color="error"
-            startIcon={<DeleteIcon />}
-            onClick={() => setDeleteDialog(true)}
-            disabled={deleting}
-          >
-            Delete Document
-          </Button>
-        </Box>
-      </Paper>
-      <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
-        <DialogTitle>Delete Document</DialogTitle>
-        <DialogContent>Are you sure you want to delete this document?</DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteDialog(false)} disabled={deleting}>Cancel</Button>
-          <Button onClick={handleDelete} color="error" disabled={deleting}>Delete</Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+    <Container maxWidth="md" sx={{ minHeight: '70vh' }}>
+      <Box p={2}>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/list')} sx={{ mb: 3, fontWeight: 600 }} color="secondary" variant="outlined">
+          Back to List
+        </Button>
+        <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+          <Grid container spacing={4}>
+            <Grid item xs={12} md={5}>
+              <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%">
+                {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
+                  <Box width="100%" mt={2}>
+                    <iframe src={doc.image_url} title="PDF Document" width="100%" height="320px" style={{ border: 'none', borderRadius: 8, background: '#f5f5f5' }} />
+                  </Box>
+                ) : (
+                  <Box mt={2}>
+                    <img src={doc.image_url} alt={doc.file_name} style={{ maxWidth: '100%', maxHeight: 320, borderRadius: 8, boxShadow: '0 2px 12px #ccc' }} />
+                  </Box>
+                ))}
+              </Box>
+            </Grid>
+            <Grid item xs={12} md={7}>
+              <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
+                Document Detail
+              </Typography>
+              <Typography variant="subtitle1" sx={{ mb: 1 }}><b>ID:</b> {doc.id}</Typography>
+              <Typography variant="subtitle2" sx={{ mb: 2 }}><b>File Name:</b> {doc.file_name}</Typography>
+              <Box mt={2}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>Extracted Text</Typography>
+                <Paper variant="outlined" sx={{ background: '#f5f5f5', p: 2, borderRadius: 2, minHeight: 120 }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>{doc.extracted_text || 'None'}</Typography>
+                </Paper>
+              </Box>
+              <Box mt={4} display="flex" justifyContent="flex-end">
+                <Button
+                  variant="contained"
+                  color="error"
+                  startIcon={<DeleteIcon />}
+                  onClick={() => setDeleteDialog(true)}
+                  disabled={deleting}
+                  sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+                >
+                  Delete Document
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </Paper>
+        <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
+          <DialogTitle>Delete Document</DialogTitle>
+          <DialogContent>Are you sure you want to delete this document?</DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDeleteDialog(false)} disabled={deleting}>Cancel</Button>
+            <Button onClick={handleDelete} color="error" disabled={deleting}>Delete</Button>
+          </DialogActions>
+        </Dialog>
+      </Box>
+    </Container>
   );
 }
 
