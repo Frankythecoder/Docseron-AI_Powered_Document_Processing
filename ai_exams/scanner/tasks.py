@@ -133,31 +133,81 @@ def analyze_text_with_openai(analysis_id):
         # Initialize OpenAI client
         client = OpenAI(api_key=api_key)
         
-        # Create the prompt for text analysis
-        prompt = f"""
-        Please analyze the following text for errors and enhancements. Return your response in JSON format with the following structure:
-        {{
-            "analyzed_text": "corrected version of the text",
-            "errors_found": [
-                {{
-                    "type": "grammar/spelling/punctuation/formatting",
-                    "original": "original text with error",
-                    "corrected": "corrected text",
-                    "explanation": "explanation of the error"
-                }}
-            ],
-            "enhancements": [
-                {{
-                    "type": "clarity/style/structure/vocabulary",
-                    "suggestion": "specific enhancement suggestion",
-                    "explanation": "why this enhancement would improve the text"
-                }}
-            ]
-        }}
-        
-        Text to analyze:
-        {analysis.original_text}
-        """
+        # Create the prompt for text comparison and analysis
+        if analysis.correct_text:
+            prompt = f"""
+            Please perform a detailed comparison between the extracted text and the correct reference text. Your task is to identify ALL differences, including:
+
+            1. **Exact word differences**: When words or phrases in the extracted text are different from the correct text
+            2. **Spelling errors**: Incorrectly spelled words
+            3. **Grammar and punctuation errors**: Grammar issues, missing/extra punctuation
+            4. **Content differences**: Any changes in meaning or facts
+            5. **Formatting differences**: Line breaks, capitalization, spacing
+
+            For each difference you find, classify it appropriately and provide the exact text from both versions.
+
+            Return your response in JSON format with the following structure:
+            {{
+                "analyzed_text": "corrected version of the extracted text",
+                "differences_found": [
+                    {{
+                        "type": "word_difference/spelling_error/grammar_error/content_change/formatting",
+                        "extracted": "exact text from extracted document",
+                        "correct": "exact corresponding text from correct document",
+                        "explanation": "clear description of what was wrong and how it differs"
+                    }}
+                ],
+                "errors_found": [
+                    {{
+                        "type": "grammar/spelling/punctuation/formatting",
+                        "original": "original text with error",
+                        "corrected": "corrected text",
+                        "explanation": "explanation of the error"
+                    }}
+                ],
+                "enhancements": [
+                    {{
+                        "type": "clarity/style/structure/vocabulary",
+                        "suggestion": "specific enhancement suggestion",
+                        "explanation": "why this enhancement would improve the text"
+                    }}
+                ]
+            }}
+
+            IMPORTANT: Be thorough and systematic. Compare the texts word by word and identify every difference, no matter how small.
+
+            Extracted Text (from document):
+            {analysis.original_text}
+
+            Correct Reference Text:
+            {analysis.correct_text}
+            """
+        else:
+            # Fallback to original analysis if no correct text
+            prompt = f"""
+            Please analyze the following text for errors and enhancements. Return your response in JSON format with the following structure:
+            {{
+                "analyzed_text": "corrected version of the text",
+                "errors_found": [
+                    {{
+                        "type": "grammar/spelling/punctuation/formatting",
+                        "original": "original text with error",
+                        "corrected": "corrected text",
+                        "explanation": "explanation of the error"
+                    }}
+                ],
+                "enhancements": [
+                    {{
+                        "type": "clarity/style/structure/vocabulary",
+                        "suggestion": "specific enhancement suggestion",
+                        "explanation": "why this enhancement would improve the text"
+                    }}
+                ]
+            }}
+
+            Text to analyze:
+            {analysis.original_text}
+            """
         
         # Make API call to OpenAI
         response = client.chat.completions.create(
@@ -183,11 +233,24 @@ def analyze_text_with_openai(analysis_id):
             cleaned_content = cleaned_content.strip()
             
             result = json.loads(cleaned_content)
-            
+
             # Update the analysis object
             analysis.analyzed_text = result.get('analyzed_text', analysis.original_text)
             analysis.errors_found = result.get('errors_found', [])
             analysis.enhancements = result.get('enhancements', [])
+
+            # Handle differences_found if present (store in errors_found for now, or we could add a new field)
+            if 'differences_found' in result:
+                # Merge differences_found into errors_found for backward compatibility
+                differences = result.get('differences_found', [])
+                for diff in differences:
+                    analysis.errors_found.append({
+                        "type": f"difference-{diff.get('type', 'unknown')}",
+                        "original": diff.get('extracted', ''),
+                        "corrected": diff.get('correct', ''),
+                        "explanation": diff.get('explanation', '')
+                    })
+
             analysis.save()
             
             return analysis_id

@@ -1,11 +1,11 @@
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails, MenuItem } from '@mui/material';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import DescriptionIcon from '@mui/icons-material/Description';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import EnhancementIcon from '@mui/icons-material/TipsAndUpdates';
@@ -341,7 +341,8 @@ function DocumentDetail() {
 }
 
 function TextAnalysis() {
-  const [text, setText] = useState('');
+  const [extractedText, setExtractedText] = useState<string>('');
+  const [correctText, setCorrectText] = useState<string>('');
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -349,8 +350,9 @@ function TextAnalysis() {
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) {
-      setError('Please enter some text to analyze.');
+
+    if (!extractedText.trim() || !correctText.trim()) {
+      setError('Please enter both extracted text and correct reference text.');
       return;
     }
 
@@ -360,13 +362,13 @@ function TextAnalysis() {
 
     try {
       const response = await axios.post('/scanner/analyze-text/', {
-        text: text.trim()
+        extracted_text: extractedText.trim(),
+        correct_text: correctText.trim()
       });
 
       setAnalyzing(false);
-      setSuccess('Text analysis started! Redirecting to results...');
-      
-      // Redirect to analysis detail page after a short delay
+      setSuccess('Text comparison started! Redirecting to results...');
+
       setTimeout(() => {
         navigate(`/analysis/${response.data.analysis_id}`);
       }, 2000);
@@ -381,37 +383,55 @@ function TextAnalysis() {
     <Container maxWidth="md" sx={{ minHeight: '70vh' }}>
       <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%)' }}>
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
-          Text Analysis
+          Text Comparison
         </Typography>
         <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
-          Paste your extracted text below and let AI analyze it for errors and enhancements.
+          Compare extracted text with correct reference text using AI.
         </Typography>
-        
+
         <form onSubmit={handleAnalyze}>
-          <TextField
-            multiline
-            rows={12}
-            fullWidth
-            variant="outlined"
-            placeholder="Paste your text here for analysis..."
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={analyzing}
-            sx={{ mb: 3 }}
-          />
-          
-          <Box display="flex" justifyContent="center" gap={2}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={6}>
+              <TextField
+                label="Extracted Text"
+                multiline
+                rows={8}
+                fullWidth
+                value={extractedText}
+                onChange={(e) => setExtractedText(e.target.value)}
+                disabled={analyzing}
+                placeholder="Paste the extracted text here..."
+                sx={{ mb: 2 }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <TextField
+                label="Correct Reference Text"
+                multiline
+                rows={8}
+                fullWidth
+                value={correctText}
+                onChange={(e) => setCorrectText(e.target.value)}
+                disabled={analyzing}
+                placeholder="Paste the correct reference text here..."
+                sx={{ mb: 2 }}
+              />
+            </Grid>
+          </Grid>
+
+          <Box display="flex" justifyContent="center" gap={2} sx={{ mt: 3 }}>
             <Button
               type="submit"
               variant="contained"
               color="primary"
               startIcon={<AnalyticsIcon />}
-              disabled={analyzing || !text.trim()}
+              disabled={analyzing || !extractedText.trim() || !correctText.trim()}
               sx={{ fontWeight: 600, px: 4, py: 1.5 }}
             >
-              {analyzing ? 'Analyzing...' : 'Analyze Text'}
+              {analyzing ? 'Comparing...' : 'Compare Texts'}
             </Button>
-            
+
             <Button
               variant="outlined"
               color="secondary"
@@ -428,7 +448,7 @@ function TextAnalysis() {
             <Box sx={{ mt: 3 }}>
               <LinearProgress sx={{ borderRadius: 2, height: 8 }} />
               <Typography variant="body2" align="center" sx={{ mt: 1, color: 'text.secondary' }}>
-                AI is analyzing your text...
+                AI is comparing the documents...
               </Typography>
             </Box>
           )}
@@ -517,7 +537,7 @@ function AnalysisDetail() {
 
         <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
-            Text Analysis Results
+            Document Comparison Results
           </Typography>
           
           {!isComplete && (
@@ -529,13 +549,13 @@ function AnalysisDetail() {
             </Alert>
           )}
 
-          <Grid container spacing={4}>
-            {/* Original Text */}
-            <Grid item xs={12} md={6}>
+          <Grid container spacing={3}>
+            {/* Extracted Text */}
+            <Grid item xs={12} md={4}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
                 <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
-                  Original Text
+                  Extracted Text
                 </Typography>
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                   {analysis.original_text}
@@ -543,12 +563,27 @@ function AnalysisDetail() {
               </Paper>
             </Grid>
 
-            {/* Analyzed Text */}
-            <Grid item xs={12} md={6}>
+            {/* Correct Reference Text */}
+            {analysis.correct_text && (
+              <Grid item xs={12} md={4}>
+                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CheckCircleIcon color="success" />
+                    Correct Reference Text
+                  </Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                    {analysis.correct_text}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+
+            {/* Analyzed/Corrected Text */}
+            <Grid item xs={12} md={analysis.correct_text ? 4 : 6}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
                 <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CheckCircleIcon color="success" />
-                  Corrected Text
+                  <AnalyticsIcon color="info" />
+                  Analysis Result
                 </Typography>
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                   {analysis.analyzed_text || 'Analysis in progress...'}
@@ -568,28 +603,34 @@ function AnalysisDetail() {
                   </AccordionSummary>
                   <AccordionDetails>
                     <Grid container spacing={2}>
-                      {analysis.errors_found.map((error: any, index: number) => (
-                        <Grid item xs={12} key={index}>
-                          <Card variant="outlined" sx={{ p: 2 }}>
-                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
-                              <Chip label={error.type} color="error" size="small" />
-                            </Box>
-                            {error.original && (
-                              <Typography variant="body2" sx={{ mb: 1 }}>
-                                <strong>Original:</strong> "{error.original}"
+                      {analysis.errors_found.map((error: any, index: number) => {
+                        const isDifference = error.type.startsWith('difference-');
+                        const chipColor = isDifference ? 'warning' : 'error';
+                        const chipLabel = isDifference ? error.type.replace('difference-', '') : error.type;
+
+                        return (
+                          <Grid item xs={12} key={index}>
+                            <Card variant="outlined" sx={{ p: 2 }}>
+                              <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                                <Chip label={chipLabel} color={chipColor} size="small" />
+                              </Box>
+                              {error.original && (
+                                <Typography variant="body2" sx={{ mb: 1 }}>
+                                  <strong>Extracted:</strong> "{error.original}"
+                                </Typography>
+                              )}
+                              {error.corrected && (
+                                <Typography variant="body2" sx={{ mb: 1 }}>
+                                  <strong>Correct:</strong> "{error.corrected}"
+                                </Typography>
+                              )}
+                              <Typography variant="body2" color="text.secondary">
+                                {error.explanation}
                               </Typography>
-                            )}
-                            {error.corrected && (
-                              <Typography variant="body2" sx={{ mb: 1 }}>
-                                <strong>Corrected:</strong> "{error.corrected}"
-                              </Typography>
-                            )}
-                            <Typography variant="body2" color="text.secondary">
-                              {error.explanation}
-                            </Typography>
-                          </Card>
-                        </Grid>
-                      ))}
+                            </Card>
+                          </Grid>
+                        );
+                      })}
                     </Grid>
                   </AccordionDetails>
                 </Accordion>
@@ -684,7 +725,7 @@ function AnalysisList() {
     <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
       <Box p={2}>
         <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
-          Text Analysis History
+          Document Comparison History
         </Typography>
         
         <Box display="flex" justifyContent="center" mb={3}>
@@ -770,7 +811,7 @@ function App() {
             </Typography>
             <Button color="inherit" component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
             <Button color="inherit" component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
-            <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Text Analysis</Button>
+            <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
           </Toolbar>
         </AppBar>
         <Container maxWidth="md" sx={{ mt: 6, mb: 4 }}>

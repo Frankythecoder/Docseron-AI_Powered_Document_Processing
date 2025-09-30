@@ -18,6 +18,8 @@ class Document(models.Model):
 
 class TextAnalysis(models.Model):
     original_text = models.TextField()
+    correct_text = models.TextField(blank=True, null=True)
+    correct_document = models.ForeignKey(Document, null=True, blank=True, on_delete=models.SET_NULL, related_name='correct_analyses')
     analyzed_text = models.TextField(blank=True, null=True)
     errors_found = models.JSONField(default=list, blank=True)
     enhancements = models.JSONField(default=list, blank=True)
@@ -26,3 +28,9 @@ class TextAnalysis(models.Model):
 
     def __str__(self):
         return f"Analysis {self.id} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"
+
+    def save(self, *args, **kwargs):
+        # If correct_document is set, populate correct_text from it
+        if self.correct_document and not self.correct_text:
+            self.correct_text = self.correct_document.extracted_text or ""
+        super().save(*args, **kwargs)

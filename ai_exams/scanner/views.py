@@ -15,7 +15,7 @@ def upload_document(request):
         if form.is_valid():
             document = form.save()
             task = tasks.process_document.delay(document.id)  # Enqueue the Celery task
-            
+
             return http.JsonResponse({'task_id': task.id, 'document_id': document.id})
         else:
             return http.JsonResponse({'error': 'Invalid form data'}, status=400)
@@ -72,32 +72,39 @@ def document_delete(request, pk):
 @csrf_exempt
 def analyze_text(request):
     """
-    Create a new text analysis
+    Create a new text analysis - compare extracted text with correct reference text
     """
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
-            text = data.get('text', '').strip()
-            
-            if not text:
-                return http.JsonResponse({'error': 'Text is required'}, status=400)
-            
-            # Create new analysis
-            analysis = models.TextAnalysis.objects.create(original_text=text)
-            
+
+            # Check for direct text comparison
+            extracted_text = data.get('extracted_text', '').strip()
+            correct_text = data.get('correct_text', '').strip()
+
+            if extracted_text and correct_text:
+                # Direct text comparison
+                # Create new analysis
+                analysis = models.TextAnalysis.objects.create(
+                    original_text=extracted_text,
+                    correct_text=correct_text
+                )
+            else:
+                return http.JsonResponse({'error': 'Both extracted_text and correct_text are required'}, status=400)
+
             # Start the analysis task
             task = tasks.analyze_text_with_openai.delay(analysis.id)
-            
+
             return http.JsonResponse({
                 'analysis_id': analysis.id,
                 'task_id': task.id
             })
-            
+
         except json.JSONDecodeError:
             return http.JsonResponse({'error': 'Invalid JSON'}, status=400)
         except Exception as e:
             return http.JsonResponse({'error': str(e)}, status=500)
-    
+
     return http.JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
@@ -111,6 +118,7 @@ def analysis_detail(request, analysis_id):
         return http.JsonResponse({
             'id': analysis.id,
             'original_text': analysis.original_text,
+            'correct_text': analysis.correct_text,
             'analyzed_text': analysis.analyzed_text,
             'errors_found': analysis.errors_found,
             'enhancements': analysis.enhancements,
