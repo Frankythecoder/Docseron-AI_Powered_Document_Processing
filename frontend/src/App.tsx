@@ -1,10 +1,15 @@
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import DescriptionIcon from '@mui/icons-material/Description';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AnalyticsIcon from '@mui/icons-material/Analytics';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ErrorIcon from '@mui/icons-material/Error';
+import EnhancementIcon from '@mui/icons-material/TipsAndUpdates';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
@@ -335,6 +340,425 @@ function DocumentDetail() {
   );
 }
 
+function TextAnalysis() {
+  const [text, setText] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const handleAnalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) {
+      setError('Please enter some text to analyze.');
+      return;
+    }
+
+    setAnalyzing(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const response = await axios.post('/scanner/analyze-text/', {
+        text: text.trim()
+      });
+
+      setAnalyzing(false);
+      setSuccess('Text analysis started! Redirecting to results...');
+      
+      // Redirect to analysis detail page after a short delay
+      setTimeout(() => {
+        navigate(`/analysis/${response.data.analysis_id}`);
+      }, 2000);
+
+    } catch (err: any) {
+      setAnalyzing(false);
+      setError(err.response?.data?.error || 'Analysis failed. Please try again.');
+    }
+  };
+
+  return (
+    <Container maxWidth="md" sx={{ minHeight: '70vh' }}>
+      <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%)' }}>
+        <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
+          Text Analysis
+        </Typography>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+          Paste your extracted text below and let AI analyze it for errors and enhancements.
+        </Typography>
+        
+        <form onSubmit={handleAnalyze}>
+          <TextField
+            multiline
+            rows={12}
+            fullWidth
+            variant="outlined"
+            placeholder="Paste your text here for analysis..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            disabled={analyzing}
+            sx={{ mb: 3 }}
+          />
+          
+          <Box display="flex" justifyContent="center" gap={2}>
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              startIcon={<AnalyticsIcon />}
+              disabled={analyzing || !text.trim()}
+              sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+            >
+              {analyzing ? 'Analyzing...' : 'Analyze Text'}
+            </Button>
+            
+            <Button
+              variant="outlined"
+              color="secondary"
+              component={Link}
+              to="/analysis-list"
+              startIcon={<ListAltIcon />}
+              sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+            >
+              View History
+            </Button>
+          </Box>
+
+          {analyzing && (
+            <Box sx={{ mt: 3 }}>
+              <LinearProgress sx={{ borderRadius: 2, height: 8 }} />
+              <Typography variant="body2" align="center" sx={{ mt: 1, color: 'text.secondary' }}>
+                AI is analyzing your text...
+              </Typography>
+            </Box>
+          )}
+
+          {success && (
+            <Alert severity="success" sx={{ mt: 3 }}>
+              {success}
+            </Alert>
+          )}
+
+          {error && (
+            <Alert severity="error" sx={{ mt: 3 }}>
+              {error}
+            </Alert>
+          )}
+        </form>
+      </Paper>
+    </Container>
+  );
+}
+
+function AnalysisDetail() {
+  const { id } = useParams();
+  const [analysis, setAnalysis] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchAnalysis = async () => {
+      try {
+        const response = await axios.get(`/scanner/analyses/${id}/`);
+        setAnalysis(response.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch analysis.');
+        setLoading(false);
+      }
+    };
+
+    fetchAnalysis();
+    
+    // Poll for updates if analysis is not complete
+    const interval = setInterval(() => {
+      if (analysis && !analysis.analyzed_text) {
+        fetchAnalysis();
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [id, analysis]);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await axios.post(`/scanner/analyses/${id}/delete/`);
+      setDeleting(false);
+      setDeleteDialog(false);
+      navigate('/analysis-list');
+    } catch {
+      setError('Failed to delete analysis.');
+      setDeleting(false);
+    }
+  };
+
+  if (loading) return <LinearProgress sx={{ mt: 4 }} />;
+  if (error) return <Alert severity="error" sx={{ mt: 4 }}>{error}</Alert>;
+  if (!analysis) return null;
+
+  const isComplete = analysis.analyzed_text && analysis.analyzed_text !== analysis.original_text;
+
+  return (
+    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
+      <Box p={2}>
+        <Button 
+          startIcon={<ArrowBackIcon />} 
+          onClick={() => navigate('/analysis-list')} 
+          sx={{ mb: 3, fontWeight: 600 }} 
+          color="secondary" 
+          variant="outlined"
+        >
+          Back to Analysis List
+        </Button>
+
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+          <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
+            Text Analysis Results
+          </Typography>
+          
+          {!isComplete && (
+            <Alert severity="info" sx={{ mb: 3 }}>
+              <Box display="flex" alignItems="center" gap={1}>
+                <LinearProgress sx={{ flexGrow: 1, height: 6, borderRadius: 3 }} />
+                <Typography variant="body2">Analyzing...</Typography>
+              </Box>
+            </Alert>
+          )}
+
+          <Grid container spacing={4}>
+            {/* Original Text */}
+            <Grid item xs={12} md={6}>
+              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <DescriptionIcon color="primary" />
+                  Original Text
+                </Typography>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  {analysis.original_text}
+                </Typography>
+              </Paper>
+            </Grid>
+
+            {/* Analyzed Text */}
+            <Grid item xs={12} md={6}>
+              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CheckCircleIcon color="success" />
+                  Corrected Text
+                </Typography>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  {analysis.analyzed_text || 'Analysis in progress...'}
+                </Typography>
+              </Paper>
+            </Grid>
+
+            {/* Errors Found */}
+            {isComplete && analysis.errors_found && analysis.errors_found.length > 0 && (
+              <Grid item xs={12}>
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <ErrorIcon color="error" />
+                      Errors Found ({analysis.errors_found.length})
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      {analysis.errors_found.map((error: any, index: number) => (
+                        <Grid item xs={12} key={index}>
+                          <Card variant="outlined" sx={{ p: 2 }}>
+                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                              <Chip label={error.type} color="error" size="small" />
+                            </Box>
+                            {error.original && (
+                              <Typography variant="body2" sx={{ mb: 1 }}>
+                                <strong>Original:</strong> "{error.original}"
+                              </Typography>
+                            )}
+                            {error.corrected && (
+                              <Typography variant="body2" sx={{ mb: 1 }}>
+                                <strong>Corrected:</strong> "{error.corrected}"
+                              </Typography>
+                            )}
+                            <Typography variant="body2" color="text.secondary">
+                              {error.explanation}
+                            </Typography>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </AccordionDetails>
+                </Accordion>
+              </Grid>
+            )}
+
+            {/* Enhancements */}
+            {isComplete && analysis.enhancements && analysis.enhancements.length > 0 && (
+              <Grid item xs={12}>
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <EnhancementIcon color="info" />
+                      Enhancement Suggestions ({analysis.enhancements.length})
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      {analysis.enhancements.map((enhancement: any, index: number) => (
+                        <Grid item xs={12} key={index}>
+                          <Card variant="outlined" sx={{ p: 2 }}>
+                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                              <Chip label={enhancement.type} color="info" size="small" />
+                            </Box>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                              <strong>Suggestion:</strong> {enhancement.suggestion}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {enhancement.explanation}
+                            </Typography>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </AccordionDetails>
+                </Accordion>
+              </Grid>
+            )}
+
+            {/* Actions */}
+            <Grid item xs={12}>
+              <Box display="flex" justifyContent="flex-end" gap={2}>
+                <Button
+                  variant="contained"
+                  color="error"
+                  startIcon={<DeleteIcon />}
+                  onClick={() => setDeleteDialog(true)}
+                  disabled={deleting}
+                  sx={{ fontWeight: 600 }}
+                >
+                  Delete Analysis
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        </Paper>
+
+        <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
+          <DialogTitle>Delete Analysis</DialogTitle>
+          <DialogContent>Are you sure you want to delete this analysis?</DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDeleteDialog(false)} disabled={deleting}>Cancel</Button>
+            <Button onClick={handleDelete} color="error" disabled={deleting}>Delete</Button>
+          </DialogActions>
+        </Dialog>
+      </Box>
+    </Container>
+  );
+}
+
+function AnalysisList() {
+  const [analyses, setAnalyses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchAnalyses = async () => {
+      try {
+        const response = await axios.get('/scanner/analyses/');
+        setAnalyses(response.data.analyses);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch analyses.');
+        setLoading(false);
+      }
+    };
+
+    fetchAnalyses();
+  }, []);
+
+  return (
+    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
+      <Box p={2}>
+        <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
+          Text Analysis History
+        </Typography>
+        
+        <Box display="flex" justifyContent="center" mb={3}>
+          <Button
+            component={Link}
+            to="/text-analysis"
+            variant="contained"
+            color="primary"
+            startIcon={<AnalyticsIcon />}
+            sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+          >
+            New Analysis
+          </Button>
+        </Box>
+
+        {loading && <LinearProgress sx={{ mb: 2 }} />}
+        {error && <Alert severity="error">{error}</Alert>}
+        
+        <Grid container spacing={4} justifyContent="center">
+          {analyses.map(analysis => (
+            <Grid item xs={12} sm={6} md={4} key={analysis.id}>
+              <Card sx={{ 
+                borderRadius: 4, 
+                boxShadow: 6, 
+                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)', 
+                minHeight: 200, 
+                display: 'flex', 
+                flexDirection: 'column', 
+                justifyContent: 'space-between' 
+              }}>
+                <CardContent>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                    Analysis #{analysis.id}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    {analysis.original_text}
+                  </Typography>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Created: {new Date(analysis.created_at).toLocaleDateString()}
+                  </Typography>
+                  <Box display="flex" alignItems="center" gap={1} mb={2}>
+                    {analysis.has_results ? (
+                      <Chip label="Complete" color="success" size="small" icon={<CheckCircleIcon />} />
+                    ) : (
+                      <Chip label="Processing" color="warning" size="small" />
+                    )}
+                  </Box>
+                  <Button
+                    component={Link}
+                    to={`/analysis/${analysis.id}`}
+                    variant="contained"
+                    color="primary"
+                    startIcon={<DescriptionIcon />}
+                    fullWidth
+                    sx={{ fontWeight: 600 }}
+                  >
+                    View Results
+                  </Button>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+        
+        {(!loading && analyses.length === 0) && (
+          <Alert severity="info" sx={{ mt: 4, fontWeight: 600 }}>
+            No text analyses available. <Link to="/text-analysis">Create your first analysis</Link>
+          </Alert>
+        )}
+      </Box>
+    </Container>
+  );
+}
+
 function App() {
   return (
     <Router>
@@ -346,6 +770,7 @@ function App() {
             </Typography>
             <Button color="inherit" component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
             <Button color="inherit" component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
+            <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Text Analysis</Button>
           </Toolbar>
         </AppBar>
         <Container maxWidth="md" sx={{ mt: 6, mb: 4 }}>
@@ -353,6 +778,9 @@ function App() {
             <Route path="/upload" element={<UploadDocument />} />
             <Route path="/list" element={<DocumentList />} />
             <Route path="/detail/:id" element={<DocumentDetail />} />
+            <Route path="/text-analysis" element={<TextAnalysis />} />
+            <Route path="/analysis-list" element={<AnalysisList />} />
+            <Route path="/analysis/:id" element={<AnalysisDetail />} />
             <Route path="*" element={<UploadDocument />} />
           </Routes>
         </Container>
