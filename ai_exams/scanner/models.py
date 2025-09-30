@@ -14,3 +14,15 @@ class Document(models.Model):
         super().delete(using=using, keep_parents=keep_parents)
         if image_path and default_storage.exists(image_path):
             default_storage.delete(image_path)
+
+
+class TextAnalysis(models.Model):
+    original_text = models.TextField()
+    analyzed_text = models.TextField(blank=True, null=True)
+    errors_found = models.JSONField(default=list, blank=True)
+    enhancements = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Analysis {self.id} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"

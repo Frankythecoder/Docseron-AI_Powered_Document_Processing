@@ -3,24 +3,33 @@ import celery
 import boto3
 import time
 import os
+import json
 from pathlib import Path
 from scanner import models
+from openai import OpenAI
+from django.conf import settings
 
 def _load_dotenv_if_present():
     # Minimal .env loader (avoids extra dependency)
-    env_path = Path(__file__).resolve().parents[2] / '.env'
-    env_path = Path(__file__).resolve().parents[1] / '.env'
-    if env_path.exists():
-        with env_path.open('r', encoding='utf-8') as file:
-            for line in file:
-                line = line.strip()
-                if not line or line.startswith('#'):
-                    continue
-                if '=' in line:
-                    key, value = line.split('=', 1)
-                    key = key.strip()
-                    value = value.strip().strip('"').strip("'")
-                    os.environ.setdefault(key, value)
+    # Try multiple possible locations for .env file
+    possible_paths = [
+        Path(__file__).resolve().parents[1] / '.env',  # ai_exams/.env
+        Path(__file__).resolve().parents[2] / '.env',  # project_root/.env
+    ]
+    
+    for env_path in possible_paths:
+        if env_path.exists():
+            with env_path.open('r', encoding='utf-8') as file:
+                for line in file:
+                    line = line.strip()
+                    if not line or line.startswith('#'):
+                        continue
+                    if '=' in line:
+                        key, value = line.split('=', 1)
+                        key = key.strip()
+                        value = value.strip().strip('"').strip("'")
+                        os.environ.setdefault(key, value)
+            break
 
 _load_dotenv_if_present()
 
@@ -105,3 +114,115 @@ def extract_text_from_pdf(pdf):
             extracted_text += item['Text'] + '\n'
 
     return extracted_text
+
+
+@celery.shared_task
+def analyze_text_with_openai(analysis_id):
+    """
+    Analyze text using OpenAI to find errors and suggest enhancements
+    """
+    try:
+        analysis = models.TextAnalysis.objects.get(id=analysis_id)
+        
+        # Get OpenAI API key from settings or environment
+        api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
+        
+        if not api_key:
+            raise ValueError("OpenAI API key not found in settings or environment variables")
+        
+        # Initialize OpenAI client
+        client = OpenAI(api_key=api_key)
+        
+        # Create the prompt for text analysis
+        prompt = f"""
+        Please analyze the following text for errors and enhancements. Return your response in JSON format with the following structure:
+        {{
+            "analyzed_text": "corrected version of the text",
+            "errors_found": [
+                {{
+                    "type": "grammar/spelling/punctuation/formatting",
+                    "original": "original text with error",
+                    "corrected": "corrected text",
+                    "explanation": "explanation of the error"
+                }}
+            ],
+            "enhancements": [
+                {{
+                    "type": "clarity/style/structure/vocabulary",
+                    "suggestion": "specific enhancement suggestion",
+                    "explanation": "why this enhancement would improve the text"
+                }}
+            ]
+        }}
+        
+        Text to analyze:
+        {analysis.original_text}
+        """
+        
+        # Make API call to OpenAI
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": "You are a professional text editor and proofreader. Analyze text for errors and suggest improvements. Always respond with valid JSON."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.3
+        )
+        
+        # Parse the response
+        response_content = response.choices[0].message.content
+        
+        # Try to parse JSON response
+        try:
+            # Clean the response content - remove markdown code blocks if present
+            cleaned_content = response_content.strip()
+            if cleaned_content.startswith('```json'):
+                cleaned_content = cleaned_content[7:]  # Remove ```json
+            if cleaned_content.endswith('```'):
+                cleaned_content = cleaned_content[:-3]  # Remove ```
+            cleaned_content = cleaned_content.strip()
+            
+            result = json.loads(cleaned_content)
+            
+            # Update the analysis object
+            analysis.analyzed_text = result.get('analyzed_text', analysis.original_text)
+            analysis.errors_found = result.get('errors_found', [])
+            analysis.enhancements = result.get('enhancements', [])
+            analysis.save()
+            
+            return analysis_id
+            
+        except json.JSONDecodeError:
+            # If JSON parsing still fails, try to extract just the analyzed_text
+            try:
+                # Look for analyzed_text in the response
+                import re
+                match = re.search(r'"analyzed_text":\s*"([^"]*)"', response_content)
+                if match:
+                    analysis.analyzed_text = match.group(1)
+                else:
+                    # Fallback: use original text
+                    analysis.analyzed_text = analysis.original_text
+                
+                analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response as JSON, but extracted corrected text"}]
+                analysis.enhancements = []
+                analysis.save()
+                return analysis_id
+            except:
+                # Final fallback
+                analysis.analyzed_text = analysis.original_text
+                analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response"}]
+                analysis.enhancements = []
+                analysis.save()
+                return analysis_id
+            
+    except Exception as e:
+        # Handle any errors
+        try:
+            analysis = models.TextAnalysis.objects.get(id=analysis_id)
+            analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during analysis: {str(e)}"}]
+            analysis.enhancements = []
+            analysis.save()
+        except:
+            pass
+        raise e

@@ -128,3 +128,6 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 CELERY_BROKER_URL = "redis://localhost:6379/0" 
 
 CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
+
+# OpenAI configuration
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')

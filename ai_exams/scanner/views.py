@@ -69,3 +69,94 @@ def document_delete(request, pk):
     return shortcuts.redirect('document_list')
 
 
+@csrf_exempt
+def analyze_text(request):
+    """
+    Create a new text analysis
+    """
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            text = data.get('text', '').strip()
+            
+            if not text:
+                return http.JsonResponse({'error': 'Text is required'}, status=400)
+            
+            # Create new analysis
+            analysis = models.TextAnalysis.objects.create(original_text=text)
+            
+            # Start the analysis task
+            task = tasks.analyze_text_with_openai.delay(analysis.id)
+            
+            return http.JsonResponse({
+                'analysis_id': analysis.id,
+                'task_id': task.id
+            })
+            
+        except json.JSONDecodeError:
+            return http.JsonResponse({'error': 'Invalid JSON'}, status=400)
+        except Exception as e:
+            return http.JsonResponse({'error': str(e)}, status=500)
+    
+    return http.JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+def analysis_detail(request, analysis_id):
+    """
+    Get analysis details
+    """
+    try:
+        analysis = shortcuts.get_object_or_404(models.TextAnalysis, id=analysis_id)
+        
+        return http.JsonResponse({
+            'id': analysis.id,
+            'original_text': analysis.original_text,
+            'analyzed_text': analysis.analyzed_text,
+            'errors_found': analysis.errors_found,
+            'enhancements': analysis.enhancements,
+            'created_at': analysis.created_at.isoformat(),
+            'updated_at': analysis.updated_at.isoformat(),
+        })
+        
+    except Exception as e:
+        return http.JsonResponse({'error': str(e)}, status=500)
+
+
+def analysis_list(request):
+    """
+    Get list of all text analyses
+    """
+    try:
+        analyses = models.TextAnalysis.objects.all().order_by('-created_at')
+        
+        return http.JsonResponse({
+            'analyses': [
+                {
+                    'id': analysis.id,
+                    'original_text': analysis.original_text[:100] + ('...' if len(analysis.original_text) > 100 else ''),
+                    'created_at': analysis.created_at.isoformat(),
+                    'has_results': bool(analysis.analyzed_text),
+                }
+                for analysis in analyses
+            ]
+        })
+        
+    except Exception as e:
+        return http.JsonResponse({'error': str(e)}, status=500)
+
+
+@require_POST
+@csrf_exempt
+def analysis_delete(request, analysis_id):
+    """
+    Delete a text analysis
+    """
+    try:
+        analysis = shortcuts.get_object_or_404(models.TextAnalysis, id=analysis_id)
+        analysis.delete()
+        return http.JsonResponse({'success': True})
+        
+    except Exception as e:
+        return http.JsonResponse({'error': str(e)}, status=500)
+
+
