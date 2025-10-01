@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import { Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails, GlobalStyles } from '@mui/material';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import DescriptionIcon from '@mui/icons-material/Description';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -15,6 +15,48 @@ import axios from 'axios';
 import './App.css';
 import Grid from '@mui/material/Grid';
 
+const PaperNavbarFixed = () => (
+  <Paper
+    elevation={4}
+    sx={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      zIndex: 1300, // above content
+      background: 'linear-gradient(90deg, #1976d2 0%, #21cbf3 100%)',
+      p: 2
+    }}
+  >
+    <Box display="flex" alignItems="center" justifyContent="space-between">
+      <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 1, color: 'white' }}>
+        AI Exams
+      </Typography>
+      <Box>
+        <Button color="inherit" component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
+        <Button color="inherit" component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
+        <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
+      </Box>
+    </Box>
+  </Paper>
+);
+
+const ContainerRoot: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Container
+    maxWidth="xl"
+    sx={{
+      position: 'relative',
+      top: '80px',              // push below navbar
+      mb: 4,
+      p: 3,
+      borderRadius: 4,     // optional
+      minHeight: 'calc(100vh - 100px)',   // fill screen below navbar
+      overflowY: 'auto'                   // scroll if content is too large
+    }}
+  >
+    {children}
+  </Container>
+);
 
 function UploadDocument() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -82,7 +124,7 @@ function UploadDocument() {
   };
 
   return (
-    <Container maxWidth="sm" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh' }}>
+    <Container maxWidth="xl" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh', px: 6 }}>
       <Paper elevation={6} sx={{ p: 5, width: '100%', borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' }}>
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
           Upload Document
@@ -172,7 +214,7 @@ function DocumentList() {
   }, []);
 
   return (
-    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
       <Box p={2}>
         <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
           Document List
@@ -216,18 +258,6 @@ function DocumentList() {
                     >
                       Details
                     </Button>
-                    {doc.image_url && doc.image_url.toLowerCase().endsWith('.pdf') && (
-                      <Button
-                        href={doc.image_url}
-                        target="_blank"
-                        rel="noopener"
-                        variant="outlined"
-                        color="secondary"
-                        sx={{ fontWeight: 600, flex: 1 }}
-                      >
-                        PDF
-                      </Button>
-                    )}
                   </Box>
                 </CardContent>
               </Card>
@@ -280,7 +310,7 @@ function DocumentDetail() {
   if (!doc) return null;
 
   return (
-    <Container maxWidth="md" sx={{ minHeight: '70vh' }}>
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
       <Box p={2}>
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/list')} sx={{ mb: 3, fontWeight: 600 }} color="secondary" variant="outlined">
           Back to List
@@ -380,8 +410,30 @@ function TextAnalysis() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ minHeight: '70vh' }}>
-      <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%)' }}>
+    <Container
+      maxWidth="xl"
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '70vh',
+        px: 6
+      }}
+    >
+      <Paper
+        elevation={6}
+        sx={{
+          p: 8,
+          borderRadius: 6,
+          boxShadow: 6,
+          minWidth: '75%',
+          minHeight: '65vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center'
+        }}
+      >
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
           Text Comparison
         </Typography>
@@ -390,44 +442,48 @@ function TextAnalysis() {
         </Typography>
 
         <form onSubmit={handleAnalyze}>
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
+          <Grid container spacing={4}>
+            <Grid item xs={120} md={60}>
               <TextField
                 label="Extracted Text"
                 multiline
-                rows={8}
+                rows={12}  // taller
                 fullWidth
                 value={extractedText}
                 onChange={(e) => setExtractedText(e.target.value)}
                 disabled={analyzing}
                 placeholder="Paste the extracted text here..."
-                sx={{ mb: 2 }}
+                InputProps={{
+                  sx: { fontSize: '1rem', p: 4 } // bigger font + padding
+                }}
               />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={120} md={60}>
               <TextField
                 label="Correct Reference Text"
                 multiline
-                rows={8}
+                rows={12} // taller
                 fullWidth
                 value={correctText}
                 onChange={(e) => setCorrectText(e.target.value)}
                 disabled={analyzing}
                 placeholder="Paste the correct reference text here..."
-                sx={{ mb: 2 }}
+                InputProps={{
+                  sx: { fontSize: '1rem', p: 4 }
+                }}
               />
             </Grid>
           </Grid>
 
-          <Box display="flex" justifyContent="center" gap={2} sx={{ mt: 3 }}>
+          <Box display="flex" justifyContent="center" gap={2} sx={{ mt: 4 }}>
             <Button
               type="submit"
               variant="contained"
               color="primary"
               startIcon={<AnalyticsIcon />}
               disabled={analyzing || !extractedText.trim() || !correctText.trim()}
-              sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+              sx={{ fontWeight: 600, px: 5, py: 2 }}
             >
               {analyzing ? 'Comparing...' : 'Compare Texts'}
             </Button>
@@ -438,7 +494,7 @@ function TextAnalysis() {
               component={Link}
               to="/analysis-list"
               startIcon={<ListAltIcon />}
-              sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+              sx={{ fontWeight: 600, px: 5, py: 2 }}
             >
               View History
             </Button>
@@ -446,7 +502,7 @@ function TextAnalysis() {
 
           {analyzing && (
             <Box sx={{ mt: 3 }}>
-              <LinearProgress sx={{ borderRadius: 2, height: 8 }} />
+              <LinearProgress sx={{ borderRadius: 2, height: 10 }} />
               <Typography variant="body2" align="center" sx={{ mt: 1, color: 'text.secondary' }}>
                 AI is comparing the documents...
               </Typography>
@@ -469,6 +525,7 @@ function TextAnalysis() {
     </Container>
   );
 }
+
 
 function AnalysisDetail() {
   const { id } = useParams();
@@ -523,8 +580,8 @@ function AnalysisDetail() {
   const isComplete = analysis.analyzed_text && analysis.analyzed_text !== analysis.original_text;
 
   return (
-    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
-      <Box p={2}>
+    <Container maxWidth="xl" sx={{ minHeight: '70vh' }}>
+      <Box p={0}>
         <Button 
           startIcon={<ArrowBackIcon />} 
           onClick={() => navigate('/analysis-list')} 
@@ -722,7 +779,7 @@ function AnalysisList() {
   }, []);
 
   return (
-    <Container maxWidth="lg" sx={{ minHeight: '70vh' }}>
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
       <Box p={2}>
         <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
           Document Comparison History
@@ -803,29 +860,27 @@ function AnalysisList() {
 function App() {
   return (
     <Router>
-      <Box sx={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)' }}>
-        <AppBar position="static" color="primary" sx={{ background: 'linear-gradient(90deg, #1976d2 0%, #21cbf3 100%)' }}>
-          <Toolbar>
-            <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700, letterSpacing: 1 }}>
-              AI Exams
-            </Typography>
-            <Button color="inherit" component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
-            <Button color="inherit" component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
-            <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
-          </Toolbar>
-        </AppBar>
-        <Container maxWidth="md" sx={{ mt: 6, mb: 4 }}>
-          <Routes>
-            <Route path="/upload" element={<UploadDocument />} />
-            <Route path="/list" element={<DocumentList />} />
-            <Route path="/detail/:id" element={<DocumentDetail />} />
-            <Route path="/text-analysis" element={<TextAnalysis />} />
-            <Route path="/analysis-list" element={<AnalysisList />} />
-            <Route path="/analysis/:id" element={<AnalysisDetail />} />
-            <Route path="*" element={<UploadDocument />} />
-          </Routes>
-        </Container>
-      </Box>
+      <GlobalStyles styles={{
+        html: { height: '100%' },
+        body: { margin: 0, minHeight: '100%', height: '220%', background: 'linear-gradient(135deg, #43cea2 0%, #185a9d 100%)' },
+        '#root': { height: '100%' }
+      }} />
+
+      {/* Fixed Navbar */}
+      <PaperNavbarFixed />
+
+      {/* Independent Container Root */}
+      <ContainerRoot>
+        <Routes>
+          <Route path="/upload" element={<UploadDocument />} />
+          <Route path="/list" element={<DocumentList />} />
+          <Route path="/detail/:id" element={<DocumentDetail />} />
+          <Route path="/text-analysis" element={<TextAnalysis />} />
+          <Route path="/analysis-list" element={<AnalysisList />} />
+          <Route path="/analysis/:id" element={<AnalysisDetail />} />
+          <Route path="*" element={<UploadDocument />} />
+        </Routes>
+      </ContainerRoot>
     </Router>
   );
 }
