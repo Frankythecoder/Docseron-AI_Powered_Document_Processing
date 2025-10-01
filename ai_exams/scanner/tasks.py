@@ -136,7 +136,7 @@ def analyze_text_with_openai(analysis_id):
         # Create the prompt for text comparison and analysis
         if analysis.correct_text:
             prompt = f"""
-            Please perform a detailed comparison between the extracted text and the correct reference text. Your task is to identify ALL differences, including:
+            Please perform a detailed comparison between the extracted text and the correct reference text. Your task is to identify ALL differences and errors, then provide a fully corrected version of the extracted text that addresses all issues.
 
             1. **Exact word differences**: When words or phrases in the extracted text are different from the correct text
             2. **Spelling errors**: Incorrectly spelled words
@@ -146,9 +146,11 @@ def analyze_text_with_openai(analysis_id):
 
             For each difference you find, classify it appropriately and provide the exact text from both versions.
 
+            Most importantly, create the "analyzed_text" as the extracted text with ALL identified differences, errors, and potential enhancements applied to produce a fully corrected, coherent paragraph that matches the correct reference text as closely as possible while maintaining readability.
+
             Return your response in JSON format with the following structure:
             {{
-                "analyzed_text": "corrected version of the extracted text",
+                "analyzed_text": "the fully corrected version of the extracted text with all errors addressed and differences resolved",
                 "differences_found": [
                     {{
                         "type": "word_difference/spelling_error/grammar_error/content_change/formatting",
@@ -174,7 +176,7 @@ def analyze_text_with_openai(analysis_id):
                 ]
             }}
 
-            IMPORTANT: Be thorough and systematic. Compare the texts word by word and identify every difference, no matter how small.
+            IMPORTANT: Be thorough and systematic. Compare the texts word by word and identify every difference, no matter how small. Then, ensure the analyzed_text incorporates all corrections to create a perfect corrected paragraph.
 
             Extracted Text (from document):
             {analysis.original_text}

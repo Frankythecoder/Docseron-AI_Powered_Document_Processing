@@ -7,6 +7,11 @@ from scanner import tasks
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 import json
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from io import BytesIO
 
 @csrf_exempt
 def upload_document(request):
@@ -59,6 +64,40 @@ def document_detail(request, pk):
     return shortcuts.render(request, 'scanner/document_detail.html', {
         'document': document,
     })
+
+def download_pdf(request, pk):
+    document = shortcuts.get_object_or_404(models.Document, pk=pk)
+    extracted_text = document.extracted_text or 'No extracted text available'
+
+    # Create a PDF buffer
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+    styles = getSampleStyleSheet()
+
+    # Build the PDF content
+    story = []
+    title = Paragraph("Extracted Text", styles['Title'])
+    story.append(title)
+    story.append(Spacer(1, 12))
+
+    # Split text into paragraphs and add them
+    paragraphs = extracted_text.split('\n\n')
+    for para in paragraphs:
+        if para.strip():
+            p = Paragraph(para.replace('\n', '<br/>'), styles['Normal'])
+            story.append(p)
+            story.append(Spacer(1, 6))
+
+    doc.build(story)
+
+    # Get the PDF data
+    pdf_data = buffer.getvalue()
+    buffer.close()
+
+    # Create the response
+    response = http.HttpResponse(pdf_data, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="extracted_text_{pk}.pdf"'
+    return response
 
 
 @require_POST

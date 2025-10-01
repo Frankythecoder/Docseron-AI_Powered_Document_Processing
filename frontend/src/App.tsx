@@ -10,6 +10,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import EnhancementIcon from '@mui/icons-material/TipsAndUpdates';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import DownloadIcon from '@mui/icons-material/Download';
 import { useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
@@ -80,7 +81,7 @@ function UploadDocument() {
       const poll = async () => {
         const res = await axios.get(`/scanner/task_status/${taskId}/`);
         if (res.data.status === 'SUCCESS') {
-          setStatus('Document processed!');
+          setStatus('Document processed go to the Documents tab to view your results!');
         } else if (res.data.status === 'FAILURE') {
           setStatus('Processing failed.');
         } else {
@@ -343,7 +344,18 @@ function DocumentDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>{doc.extracted_text || 'None'}</Typography>
                 </Paper>
               </Box>
-              <Box mt={4} display="flex" justifyContent="flex-end">
+              <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
+                <Button
+                  variant="contained"
+                  color="success"
+                  startIcon={<DownloadIcon />}
+                  href={`/scanner/documents/${id}/download/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+                >
+                  Download PDF
+                </Button>
                 <Button
                   variant="contained"
                   color="error"
@@ -644,7 +656,7 @@ function AnalysisDetail() {
                   Analysis Result
                 </Typography>
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
-                  {analysis.analyzed_text || 'Analysis in progress...'}
+                  {(analysis.correct_text && analysis.correct_text.trim() !== '') ? analysis.correct_text : (analysis.analyzed_text || 'Analysis in progress...')}
                 </Typography>
               </Paper>
             </Grid>
