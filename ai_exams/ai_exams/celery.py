@@ -1,10 +1,16 @@
 # handwritten_scanner/celery.py
 from __future__ import absolute_import, unicode_literals
 import os
+
+# Ensure Django is setup before importing Celery
+import django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ai_exams.settings')
+django.setup()
+
 from celery import Celery
 
 # Set the default Django settings module for the 'celery' program.
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ai_exams.settings')
+# os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ai_exams.settings')  # Already set above
 
 app = Celery('ai_exams')
 

@@ -202,7 +202,62 @@ def analysis_delete(request, analysis_id):
         analysis = shortcuts.get_object_or_404(models.TextAnalysis, id=analysis_id)
         analysis.delete()
         return http.JsonResponse({'success': True})
-        
+
+    except Exception as e:
+        return http.JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+def enhance_text(request):
+    """
+    Enhance text using OpenAI to make it more professional
+    """
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            text = data.get('text', '').strip()
+
+            if not text:
+                return http.JsonResponse({'error': 'Text is required'}, status=400)
+
+            # Start the enhancement task
+            task = tasks.enhance_text_with_openai.delay(text)
+
+            return http.JsonResponse({
+                'task_id': task.id
+            })
+
+        except json.JSONDecodeError:
+            return http.JsonResponse({'error': 'Invalid JSON'}, status=400)
+        except Exception as e:
+            return http.JsonResponse({'error': str(e)}, status=500)
+
+    return http.JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+def enhance_task_status(request, task_id):
+    """
+    Get the status and result of text enhancement task
+    """
+    try:
+        task_result = celery_result.AsyncResult(task_id)
+
+        if task_result.state == 'SUCCESS':
+            result = task_result.result
+            return http.JsonResponse({
+                'status': 'SUCCESS',
+                'enhanced_text': result.get('enhanced_text', ''),
+                'errors_found': result.get('errors_found', []),
+                'enhancements': result.get('enhancements', [])
+            })
+        elif task_result.state == 'FAILURE':
+            return http.JsonResponse({
+                'status': 'FAILURE',
+                'error': str(task_result.info)
+            })
+        else:
+            return http.JsonResponse({'status': task_result.state})
+
     except Exception as e:
         return http.JsonResponse({'error': str(e)}, status=500)
 

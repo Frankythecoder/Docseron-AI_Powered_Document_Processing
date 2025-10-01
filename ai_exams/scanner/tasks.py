@@ -5,7 +5,6 @@ import time
 import os
 import json
 from pathlib import Path
-from scanner import models
 from openai import OpenAI
 from django.conf import settings
 
@@ -63,6 +62,7 @@ def upload_file_to_s3(file):
 
 @celery.shared_task
 def process_document(document_id):
+    from scanner import models
     document = models.Document.objects.get(id=document_id)
     file = document.image
 
@@ -122,6 +122,7 @@ def analyze_text_with_openai(analysis_id):
     Analyze text using OpenAI to find errors and suggest enhancements
     """
     try:
+        from scanner import models
         analysis = models.TextAnalysis.objects.get(id=analysis_id)
         
         # Get OpenAI API key from settings or environment
@@ -284,6 +285,7 @@ def analyze_text_with_openai(analysis_id):
     except Exception as e:
         # Handle any errors
         try:
+            from scanner import models
             analysis = models.TextAnalysis.objects.get(id=analysis_id)
             analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during analysis: {str(e)}"}]
             analysis.enhancements = []
@@ -291,3 +293,116 @@ def analyze_text_with_openai(analysis_id):
         except:
             pass
         raise e
+
+
+@celery.shared_task
+def enhance_text_with_openai(text):
+    """
+    Enhance text using OpenAI to make it more professional and grammatically correct
+    """
+    try:
+        # Get OpenAI API key from settings or environment
+        api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
+
+        if not api_key:
+            raise ValueError("OpenAI API key not found in settings or environment variables")
+
+        # Initialize OpenAI client
+        client = OpenAI(api_key=api_key)
+
+        # Create the prompt for text enhancement
+        prompt = f"""
+        Please enhance the following text to make it more professional, grammatically correct, and well-structured. Focus on:
+
+        1. **Grammar and spelling corrections**: Fix any grammatical errors, typos, and spelling mistakes
+        2. **Professional tone**: Improve the language to sound more formal and professional
+        3. **Clarity and structure**: Organize the content logically, improve sentence structure, and ensure smooth flow
+        4. **Vocabulary enhancement**: Use more appropriate and sophisticated vocabulary where suitable
+        5. **Punctuation and formatting**: Ensure proper punctuation, capitalization, and formatting
+
+        Return your response in JSON format with the following structure:
+        {{
+            "enhanced_text": "the fully enhanced and corrected version of the text",
+            "errors_found": [
+                {{
+                    "type": "grammar/spelling/punctuation/formatting",
+                    "original": "original text with error",
+                    "corrected": "corrected text",
+                    "explanation": "explanation of the error and correction"
+                }}
+            ],
+            "enhancements": [
+                {{
+                    "type": "clarity/style/structure/vocabulary/tone",
+                    "original": "original text segment",
+                    "improved": "improved text segment",
+                    "explanation": "why this enhancement improves the text"
+                }}
+            ]
+        }}
+
+        IMPORTANT: Provide a complete, coherent enhanced version of the entire text. Be thorough but preserve the original meaning and intent.
+
+        Text to enhance:
+        {text}
+        """
+
+        # Make API call to OpenAI
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": "You are a professional editor and copywriter. Enhance text to be more professional and grammatically correct. Always respond with valid JSON."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.3
+        )
+
+        # Parse the response
+        response_content = response.choices[0].message.content
+
+        # Try to parse JSON response
+        try:
+            # Clean the response content - remove markdown code blocks if present
+            cleaned_content = response_content.strip()
+            if cleaned_content.startswith('```json'):
+                cleaned_content = cleaned_content[7:]  # Remove ```json
+            if cleaned_content.endswith('```'):
+                cleaned_content = cleaned_content[:-3]  # Remove ```
+            cleaned_content = cleaned_content.strip()
+
+            result = json.loads(cleaned_content)
+
+            return result
+
+        except json.JSONDecodeError:
+            # If JSON parsing fails, try to extract just the enhanced_text
+            try:
+                # Look for enhanced_text in the response
+                import re
+                match = re.search(r'"enhanced_text":\s*"([^"]*)"', response_content)
+                if match:
+                    enhanced_text = match.group(1)
+                else:
+                    # Fallback: return original text
+                    enhanced_text = text
+
+                return {
+                    "enhanced_text": enhanced_text,
+                    "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response as JSON, but extracted enhanced text"}],
+                    "enhancements": []
+                }
+            except:
+                # Final fallback
+                return {
+                    "enhanced_text": text,
+                    "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response"}],
+                    "enhancements": []
+                }
+
+    except Exception as e:
+        # Handle any errors
+        return {
+            "enhanced_text": text,
+            "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during enhancement: {str(e)}"}],
+            "enhancements": []
+        }

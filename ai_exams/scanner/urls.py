@@ -15,4 +15,8 @@ urlpatterns = [
     urls.path('analyses/', views.analysis_list, name='analysis_list'),
     urls.path('analyses/<int:analysis_id>/', views.analysis_detail, name='analysis_detail'),
     urls.path('analyses/<int:analysis_id>/delete/', views.analysis_delete, name='analysis_delete'),
+
+    # Document Enhancer endpoints
+    urls.path('enhance-text/', views.enhance_text, name='enhance_text'),
+    urls.path('enhance_task_status/<str:task_id>/', views.enhance_task_status, name='enhance_task_status'),
 ]

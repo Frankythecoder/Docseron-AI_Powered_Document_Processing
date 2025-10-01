@@ -11,6 +11,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import EnhancementIcon from '@mui/icons-material/TipsAndUpdates';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import DownloadIcon from '@mui/icons-material/Download';
+import EditIcon from '@mui/icons-material/Edit';
 import { useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
@@ -38,10 +39,12 @@ const PaperNavbarFixed = () => (
         <Button sx={{ color: 'black' }} component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
         <Button sx={{ color: 'black' }} component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
         <Button sx={{ color: 'black' }} component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
+        <Button sx={{ color: 'black' }} component={Link} to="/document-enhancer" startIcon={<EditIcon />}>Document Enhancer</Button>
       </Box>
     </Box>
   </Paper>
 );
+
 
 const ContainerRoot: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Container
@@ -880,6 +883,154 @@ function ScrollToTop() {
   return null;
 }
 
+function DocumentEnhancer() {
+  const [text, setText] = useState<string>('');
+  const [enhancedText, setEnhancedText] = useState<string>('');
+  const [errorsFound, setErrorsFound] = useState<any[]>([]);
+  const [enhancements, setEnhancements] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEnhance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) {
+      setError('Please enter text to enhance.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setEnhancedText('');
+    setErrorsFound([]);
+    setEnhancements([]);
+
+    try {
+      // Start enhancement task
+      const startRes = await axios.post('/scanner/enhance-text/', { text: text.trim() });
+      const taskId = startRes.data.task_id;
+
+      // Poll for task result
+      const poll = async () => {
+        const res = await axios.get(`/scanner/enhance_task_status/${taskId}/`);
+        if (res.data.status === 'SUCCESS') {
+          setEnhancedText(res.data.enhanced_text || '');
+          setErrorsFound(res.data.errors_found || []);
+          setEnhancements(res.data.enhancements || []);
+          setLoading(false);
+        } else if (res.data.status === 'FAILURE') {
+          setError('Enhancement failed.');
+          setLoading(false);
+        } else {
+          setTimeout(poll, 2000);
+        }
+      };
+      poll();
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Enhancement failed. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
+      <Card sx={{ mb: 3, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
+          <CardContent sx={{ p: 3 }}>
+            <Box p={2}>
+              <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
+                Document Enhancer
+              </Typography>
+              <Typography variant="subtitle1" sx={{ mb: 3, color: 'text.secondary' }}>
+                Enhance your text to be more professional and grammatically correct using AI.
+              </Typography>
+
+                  <form onSubmit={handleEnhance}>
+                    <TextField
+                      label="Input Text"
+                      multiline
+                      rows={8}
+                      fullWidth
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      disabled={loading}
+                      placeholder="Paste or type text here to enhance..."
+                      sx={{ mb: 3 }}
+                    />
+                    <Box display="flex" justifyContent="center" gap={2}>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        color="primary"
+                        disabled={loading || !text.trim()}
+                        sx={{ fontWeight: 600, px: 5, py: 1.5 }}
+                      >
+                        {loading ? 'Enhancing...' : 'Enhance Text'}
+                      </Button>
+                    </Box>
+                  </form>
+
+              {error && (
+                <Alert severity="error" sx={{ mt: 3 }}>
+                  {error}
+                </Alert>
+              )}
+
+              {enhancedText && (
+                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                      Enhanced Text
+                    </Typography>
+                    <Paper variant="outlined" sx={{ p: 2, whiteSpace: 'pre-line', backgroundColor: '#f5f5f5' }}>
+                      {enhancedText}
+                    </Paper>
+                  </CardContent>
+                </Card>
+              )}
+
+              {errorsFound.length > 0 && (
+                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                      Errors Found ({errorsFound.length})
+                    </Typography>
+                    {errorsFound.map((error, index) => (
+                      <Paper key={index} variant="outlined" sx={{ p: 2, mb: 2 }}>
+                        <Typography variant="subtitle2" fontWeight={600}>
+                          {error.type}
+                        </Typography>
+                        <Typography variant="body2"><strong>Original:</strong> {error.original}</Typography>
+                        <Typography variant="body2"><strong>Corrected:</strong> {error.corrected}</Typography>
+                        <Typography variant="body2" color="text.secondary">{error.explanation}</Typography>
+                      </Paper>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {enhancements.length > 0 && (
+                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                      Enhancement Suggestions ({enhancements.length})
+                    </Typography>
+                    {enhancements.map((enhancement, index) => (
+                      <Paper key={index} variant="outlined" sx={{ p: 2, mb: 2 }}>
+                        <Typography variant="subtitle2" fontWeight={600}>
+                          {enhancement.type}
+                        </Typography>
+                        <Typography variant="body2"><strong>Suggestion:</strong> {enhancement.suggestion}</Typography>
+                        <Typography variant="body2" color="text.secondary">{enhancement.explanation}</Typography>
+                      </Paper>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+            </Box>
+          </CardContent>
+      </Card>
+    </Container>
+  );
+}
+
 function App() {
   return (
     <Router>
@@ -902,6 +1053,7 @@ function App() {
           <Route path="/text-analysis" element={<TextAnalysis />} />
           <Route path="/analysis-list" element={<AnalysisList />} />
           <Route path="/analysis/:id" element={<AnalysisDetail />} />
+          <Route path="/document-enhancer" element={<DocumentEnhancer />} />
           <Route path="*" element={<UploadDocument />} />
         </Routes>
       </ContainerRoot>
