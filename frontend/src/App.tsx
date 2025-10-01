@@ -31,13 +31,13 @@ const PaperNavbarFixed = () => (
     }}
   >
     <Box display="flex" alignItems="center" justifyContent="space-between">
-      <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 1, color: 'white' }}>
+      <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 1, color: '#ffffffff' }}>
         AI Exams
       </Typography>
       <Box>
-        <Button color="inherit" component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
-        <Button color="inherit" component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
-        <Button color="inherit" component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
+        <Button sx={{ color: 'black' }} component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
+        <Button sx={{ color: 'black' }} component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
+        <Button sx={{ color: 'black' }} component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
       </Box>
     </Box>
   </Paper>
@@ -886,7 +886,7 @@ function App() {
       <ScrollToTop />
       <GlobalStyles styles={{
         html: { height: '100%' },
-        body: { margin: 0, minHeight: '100%', height: '220%', background: 'linear-gradient(135deg, #43cea2 0%, #185a9d 100%)' },
+        body: { margin: 0, minHeight: '250%', height: '220%', background: 'linear-gradient(135deg, #43cea2 0%, #185a9d 100%)' },
         '#root': { height: '100%' }
       }} />
 
