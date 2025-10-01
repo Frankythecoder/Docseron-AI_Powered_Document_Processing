@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails, GlobalStyles } from '@mui/material';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -14,6 +14,7 @@ import { useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
 import Grid from '@mui/material/Grid';
+
 
 const PaperNavbarFixed = () => (
   <Paper
@@ -857,9 +858,20 @@ function AnalysisList() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <GlobalStyles styles={{
         html: { height: '100%' },
         body: { margin: 0, minHeight: '100%', height: '220%', background: 'linear-gradient(135deg, #43cea2 0%, #185a9d 100%)' },
