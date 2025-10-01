@@ -136,19 +136,19 @@ def analysis_list(request):
     """
     try:
         analyses = models.TextAnalysis.objects.all().order_by('-created_at')
-        
+
         return http.JsonResponse({
             'analyses': [
                 {
                     'id': analysis.id,
-                    'original_text': analysis.original_text[:100] + ('...' if len(analysis.original_text) > 100 else ''),
+                    'original_text': (analysis.original_text or '')[:100] + ('...' if len(analysis.original_text or '') > 100 else ''),
                     'created_at': analysis.created_at.isoformat(),
                     'has_results': bool(analysis.analyzed_text),
                 }
                 for analysis in analyses
             ]
         })
-        
+
     except Exception as e:
         return http.JsonResponse({'error': str(e)}, status=500)
 

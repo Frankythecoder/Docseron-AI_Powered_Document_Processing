@@ -17,8 +17,9 @@ class Document(models.Model):
 
 
 class TextAnalysis(models.Model):
-    original_text = models.TextField()
+    original_text = models.TextField(blank=True, null=True)
     correct_text = models.TextField(blank=True, null=True)
+    original_document = models.ForeignKey(Document, null=True, blank=True, on_delete=models.SET_NULL, related_name='original_analyses')
     correct_document = models.ForeignKey(Document, null=True, blank=True, on_delete=models.SET_NULL, related_name='correct_analyses')
     analyzed_text = models.TextField(blank=True, null=True)
     errors_found = models.JSONField(default=list, blank=True)
