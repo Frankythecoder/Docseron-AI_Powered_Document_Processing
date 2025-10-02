@@ -42,8 +42,7 @@ dmypy.json
 # Windows
 Thumbs.db
 
-# Django migrations directories
-**/migrations/**
+
 
 # All package init files
 __init__.py
