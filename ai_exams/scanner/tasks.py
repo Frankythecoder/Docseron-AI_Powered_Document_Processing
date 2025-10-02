@@ -124,107 +124,75 @@ def analyze_text_with_openai(analysis_id):
     try:
         from scanner import models
         analysis = models.TextAnalysis.objects.get(id=analysis_id)
-        
+
         # Get OpenAI API key from settings or environment
         api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
-        
+
         if not api_key:
             raise ValueError("OpenAI API key not found in settings or environment variables")
-        
+
         # Initialize OpenAI client
         client = OpenAI(api_key=api_key)
-        
+
         # Create the prompt for text comparison and analysis
         if analysis.correct_text:
+            text_a = analysis.original_text
+            text_b = analysis.correct_text
+
             prompt = f"""
-            Please perform a detailed comparison between the extracted text and the correct reference text. Your task is to identify ALL differences and errors, then provide a fully corrected version of the extracted text that addresses all issues.
+            Please compare the following two text paragraphs and determine which one is better.
 
-            1. **Exact word differences**: When words or phrases in the extracted text are different from the correct text
-            2. **Spelling errors**: Incorrectly spelled words
-            3. **Grammar and punctuation errors**: Grammar issues, missing/extra punctuation
-            4. **Content differences**: Any changes in meaning or facts
-            5. **Formatting differences**: Line breaks, capitalization, spacing
+            Evaluate them based on:
 
-            For each difference you find, classify it appropriately and provide the exact text from both versions.
+            1. Grammar and spelling accuracy
+            2. Clarity and coherence
+            3. Professional tone and style
+            4. Structure and organization
+            5. Overall effectiveness in conveying the intended message
 
-            Most importantly, create the "analyzed_text" as the extracted text with ALL identified differences, errors, and potential enhancements applied to produce a fully corrected, coherent paragraph that matches the correct reference text as closely as possible while maintaining readability.
+            Provide a detailed explanation of your comparison and clearly state which text you prefer and why. Ensure the explanation covers how each text performs on the evaluation criteria and why one is superior.
+
+            Provide an enhanced version of the preferred text if applicable. If the two texts are very similar (with mostly minor differences in wording, grammar, or style), list all specific differences between them, including word changes, additions, deletions, spelling corrections, and any other modifications. If the texts are substantially different in content or structure, focus on the overall comparison without listing individual changes.
 
             Return your response in JSON format with the following structure:
             {{
-                "analyzed_text": "the fully corrected version of the extracted text with all errors addressed and differences resolved",
-                "differences_found": [
-                    {{
-                        "type": "word_difference/spelling_error/grammar_error/content_change/formatting",
-                        "extracted": "exact text from extracted document",
-                        "correct": "exact corresponding text from correct document",
-                        "explanation": "clear description of what was wrong and how it differs"
-                    }}
-                ],
-                "errors_found": [
-                    {{
-                        "type": "grammar/spelling/punctuation/formatting",
-                        "original": "original text with error",
-                        "corrected": "corrected text",
-                        "explanation": "explanation of the error"
-                    }}
-                ],
-                "enhancements": [
-                    {{
-                        "type": "clarity/style/structure/vocabulary",
-                        "suggestion": "specific enhancement suggestion",
-                        "explanation": "why this enhancement would improve the text"
-                    }}
-                ]
+                "preferred_text": "text_a" or "text_b" (whichever is better),
+                "comparison_explanation": "detailed explanation of the comparison and why one is preferred over the other",
+                "analyzed_text": "the better text, optionally with any minor improvements for clarity or grammar"
             }}
 
-            IMPORTANT: Be thorough and systematic. Compare the texts word by word and identify every difference, no matter how small. Then, ensure the analyzed_text incorporates all corrections to create a perfect corrected paragraph.
+            Text A:
+            {text_a}
 
-            Extracted Text (from document):
-            {analysis.original_text}
-
-            Correct Reference Text:
-            {analysis.correct_text}
+            Text B:
+            {text_b}
             """
         else:
             # Fallback to original analysis if no correct text
             prompt = f"""
-            Please analyze the following text for errors and enhancements. Return your response in JSON format with the following structure:
+            Please analyze the following text and provide a corrected version. Return your response in JSON format with the following structure:
             {{
-                "analyzed_text": "corrected version of the text",
-                "errors_found": [
-                    {{
-                        "type": "grammar/spelling/punctuation/formatting",
-                        "original": "original text with error",
-                        "corrected": "corrected text",
-                        "explanation": "explanation of the error"
-                    }}
-                ],
-                "enhancements": [
-                    {{
-                        "type": "clarity/style/structure/vocabulary",
-                        "suggestion": "specific enhancement suggestion",
-                        "explanation": "why this enhancement would improve the text"
-                    }}
-                ]
+                "analyzed_text": "corrected version of the text"
             }}
 
             Text to analyze:
             {analysis.original_text}
             """
-        
+
         # Make API call to OpenAI
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-4o-mini",
             messages=[
                 {"role": "system", "content": "You are a professional text editor and proofreader. Analyze text for errors and suggest improvements. Always respond with valid JSON."},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.3
+            temperature=0.0,
+            max_tokens=4000
         )
-        
+
         # Parse the response
         response_content = response.choices[0].message.content
-        
+
         # Try to parse JSON response
         try:
             # Clean the response content - remove markdown code blocks if present
@@ -234,30 +202,28 @@ def analyze_text_with_openai(analysis_id):
             if cleaned_content.endswith('```'):
                 cleaned_content = cleaned_content[:-3]  # Remove ```
             cleaned_content = cleaned_content.strip()
-            
+
             result = json.loads(cleaned_content)
 
             # Update the analysis object
-            analysis.analyzed_text = result.get('analyzed_text', analysis.original_text)
-            analysis.errors_found = result.get('errors_found', [])
-            analysis.enhancements = result.get('enhancements', [])
+            analysis.analyzed_text = result.get('analyzed_text', '')
+            analysis.errors_found = []
+            analysis.enhancements = []
+            analysis.comparison_explanation = result.get('comparison_explanation', '')
 
-            # Handle differences_found if present (store in errors_found for now, or we could add a new field)
-            if 'differences_found' in result:
-                # Merge differences_found into errors_found for backward compatibility
-                differences = result.get('differences_found', [])
-                for diff in differences:
-                    analysis.errors_found.append({
-                        "type": f"difference-{diff.get('type', 'unknown')}",
-                        "original": diff.get('extracted', ''),
-                        "corrected": diff.get('correct', ''),
-                        "explanation": diff.get('explanation', '')
-                    })
+            # Map preferred_text back to 'original' or 'correct'
+            preferred = result.get('preferred_text', None)
+            if preferred == 'text_a':
+                analysis.preferred_text = 'original'
+            elif preferred == 'text_b':
+                analysis.preferred_text = 'correct'
+            else:
+                analysis.preferred_text = preferred
 
             analysis.save()
-            
+
             return analysis_id
-            
+
         except json.JSONDecodeError:
             # If JSON parsing still fails, try to extract just the analyzed_text
             try:
@@ -269,25 +235,25 @@ def analyze_text_with_openai(analysis_id):
                 else:
                     # Fallback: use original text
                     analysis.analyzed_text = analysis.original_text
-                
-                analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response as JSON, but extracted corrected text"}]
+
+                analysis.errors_found = []
                 analysis.enhancements = []
                 analysis.save()
                 return analysis_id
             except:
                 # Final fallback
                 analysis.analyzed_text = analysis.original_text
-                analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response"}]
+                analysis.errors_found = []
                 analysis.enhancements = []
                 analysis.save()
                 return analysis_id
-            
+
     except Exception as e:
         # Handle any errors
         try:
             from scanner import models
             analysis = models.TextAnalysis.objects.get(id=analysis_id)
-            analysis.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during analysis: {str(e)}"}]
+            analysis.errors_found = []
             analysis.enhancements = []
             analysis.save()
         except:
@@ -296,11 +262,123 @@ def analyze_text_with_openai(analysis_id):
 
 
 @celery.shared_task
-def enhance_text_with_openai(text):
+def evaluate_texts_with_openai(evaluation_id):
+    """
+    Evaluate two texts using OpenAI to find differences, changes, and spelling errors
+    """
+    try:
+        from scanner import models
+        evaluation = models.DocumentEvaluation.objects.get(id=evaluation_id)
+
+        # Get OpenAI API key from settings or environment
+        api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
+
+        if not api_key:
+            raise ValueError("OpenAI API key not found in settings or environment variables")
+
+        # Initialize OpenAI client
+        client = OpenAI(api_key=api_key)
+
+        # Create the prompt for text evaluation and comparison
+        prompt = f"""
+        Text A is the submitted text, and Text B is the correct reference text. Evaluate Text A by comparing it to Text B, identifying all differences, errors in Text A relative to Text B, and suggest improvements to make Text A match Text B better.
+
+        Evaluate Text A based on:
+
+        1. Grammar and spelling accuracy compared to Text B
+        2. Clarity and coherence relative to Text B
+        3. Professional tone and style alignment with Text B
+        4. Structure and organization similarity to Text B
+        5. Overall effectiveness in conveying the intended message as in Text B
+
+        Identify specific issues in Text A and how they differ from Text B. Provide suggestions for corrections and improvements to align Text A with Text B.
+
+        Return your response in JSON format with the following structure:
+        {{
+            "evaluation_summary": "detailed analysis of how Text A differs from Text B and suggestions for improvement",
+            "differences_found": [
+                {{
+                    "type": "word_change/error_correction/addition/deletion/grammar/spelling/structure",
+                    "text_a_segment": "segment from text_a",
+                    "text_b_segment": "corresponding segment from text_b",
+                    "explanation": "what the difference is and how to correct Text A to match Text B"
+                }}
+            ]
+        }}
+
+        Text A (submitted text):
+        {evaluation.text_a}
+
+        Text B (correct reference text):
+        {evaluation.text_b}
+        """
+
+        # Make API call to OpenAI
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You are a professional text evaluator and editor. Compare texts, find differences, and provide detailed analysis. Always respond with valid JSON."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.0,
+            max_tokens=4000
+        )
+
+        # Parse the response
+        response_content = response.choices[0].message.content
+
+        # Try to parse JSON response
+        try:
+            # Clean the response content - remove markdown code blocks if present
+            cleaned_content = response_content.strip()
+            if cleaned_content.startswith('```json'):
+                cleaned_content = cleaned_content[7:]  # Remove ```json
+            if cleaned_content.endswith('```'):
+                cleaned_content = cleaned_content[:-3]  # Remove ```
+            cleaned_content = cleaned_content.strip()
+
+            result = json.loads(cleaned_content)
+
+            # Update the evaluation object
+            evaluation.differences_found = result.get('differences_found', [])
+            evaluation.evaluation_summary = result.get('evaluation_summary', '')
+            evaluation.preferred_text = 'text_b'  # Text B is the correct reference
+
+            evaluation.save()
+            return evaluation_id
+
+        except json.JSONDecodeError:
+            # If JSON parsing fails, try to extract basic info
+            try:
+                evaluation.evaluation_summary = "Could not parse AI response as JSON, but evaluation was attempted."
+                evaluation.differences_found = [{"type": "system", "text_a_segment": "", "text_b_segment": "", "explanation": "Could not parse OpenAI response as JSON"}]
+                evaluation.save()
+                return evaluation_id
+            except:
+                pass
+        raise Exception("Failed to parse OpenAI response")
+
+    except Exception as e:
+        # Handle any errors
+        try:
+            from scanner import models
+            evaluation = models.DocumentEvaluation.objects.get(id=evaluation_id)
+            evaluation.differences_found = [{"type": "system", "text_a_segment": "", "text_b_segment": "", "explanation": f"Error during evaluation: {str(e)}"}]
+            evaluation.save()
+        except:
+            pass
+        raise e
+
+
+@celery.shared_task
+def enhance_text_with_openai(enhancement_id):
     """
     Enhance text using OpenAI to make it more professional and grammatically correct
     """
     try:
+        from scanner import models
+        enhancement = models.TextEnhancement.objects.get(id=enhancement_id)
+
         # Get OpenAI API key from settings or environment
         api_key = getattr(settings, 'OPENAI_API_KEY', None) or os.getenv('OPENAI_API_KEY')
 
@@ -344,7 +422,7 @@ def enhance_text_with_openai(text):
         IMPORTANT: Provide a complete, coherent enhanced version of the entire text. Be thorough but preserve the original meaning and intent.
 
         Text to enhance:
-        {text}
+        {enhancement.original_text}
         """
 
         # Make API call to OpenAI
@@ -372,7 +450,13 @@ def enhance_text_with_openai(text):
 
             result = json.loads(cleaned_content)
 
-            return result
+            # Update the enhancement object
+            enhancement.enhanced_text = result.get('enhanced_text', '')
+            enhancement.errors_found = result.get('errors_found', [])
+            enhancement.enhancements = result.get('enhancements', [])
+            enhancement.save()
+
+            return enhancement.id
 
         except json.JSONDecodeError:
             # If JSON parsing fails, try to extract just the enhanced_text
@@ -384,25 +468,29 @@ def enhance_text_with_openai(text):
                     enhanced_text = match.group(1)
                 else:
                     # Fallback: return original text
-                    enhanced_text = text
+                    enhanced_text = enhancement.original_text
 
-                return {
-                    "enhanced_text": enhanced_text,
-                    "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response as JSON, but extracted enhanced text"}],
-                    "enhancements": []
-                }
+                enhancement.enhanced_text = enhanced_text
+                enhancement.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response as JSON, but extracted enhanced text"}]
+                enhancement.enhancements = []
+                enhancement.save()
+                return enhancement_id
             except:
                 # Final fallback
-                return {
-                    "enhanced_text": text,
-                    "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response"}],
-                    "enhancements": []
-                }
+                enhancement.enhanced_text = enhancement.original_text
+                enhancement.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": "Could not parse OpenAI response"}]
+                enhancement.enhancements = []
+                enhancement.save()
+                return enhancement_id
 
     except Exception as e:
         # Handle any errors
-        return {
-            "enhanced_text": text,
-            "errors_found": [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during enhancement: {str(e)}"}],
-            "enhancements": []
-        }
+        try:
+            from scanner import models
+            enhancement = models.TextEnhancement.objects.get(id=enhancement_id)
+            enhancement.errors_found = [{"type": "system", "original": "", "corrected": "", "explanation": f"Error during enhancement: {str(e)}"}]
+            enhancement.enhancements = []
+            enhancement.save()
+        except:
+            pass
+        raise e

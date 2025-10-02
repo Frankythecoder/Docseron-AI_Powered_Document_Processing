@@ -24,6 +24,8 @@ class TextAnalysis(models.Model):
     analyzed_text = models.TextField(blank=True, null=True)
     errors_found = models.JSONField(default=list, blank=True)
     enhancements = models.JSONField(default=list, blank=True)
+    comparison_explanation = models.TextField(blank=True, null=True)
+    preferred_text = models.CharField(blank=True, choices=[('original', 'Original Text'), ('correct', 'Correct Text')], max_length=10, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -35,3 +37,28 @@ class TextAnalysis(models.Model):
         if self.correct_document and not self.correct_text:
             self.correct_text = self.correct_document.extracted_text or ""
         super().save(*args, **kwargs)
+
+
+class DocumentEvaluation(models.Model):
+    text_a = models.TextField(blank=True, null=True)
+    text_b = models.TextField(blank=True, null=True)
+    differences_found = models.JSONField(default=list, blank=True)
+    evaluation_summary = models.TextField(blank=True, null=True)
+    preferred_text = models.CharField(blank=True, choices=[('text_a', 'Text A'), ('text_b', 'Text B')], max_length=10, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Evaluation {self.id} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"
+
+
+class TextEnhancement(models.Model):
+    original_text = models.TextField(blank=True, null=True)
+    enhanced_text = models.TextField(blank=True, null=True)
+    errors_found = models.JSONField(default=list, blank=True)
+    enhancements = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Enhancement {self.id} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"

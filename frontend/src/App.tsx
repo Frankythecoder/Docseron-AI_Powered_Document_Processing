@@ -8,7 +8,7 @@ import AnalyticsIcon from '@mui/icons-material/Analytics';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
-import EnhancementIcon from '@mui/icons-material/TipsAndUpdates';
+
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditIcon from '@mui/icons-material/Edit';
@@ -39,6 +39,7 @@ const PaperNavbarFixed = () => (
         <Button sx={{ color: 'black' }} component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
         <Button sx={{ color: 'black' }} component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
         <Button sx={{ color: 'black' }} component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
+        <Button sx={{ color: 'black' }} component={Link} to="/document-evaluator" startIcon={<AnalyticsIcon />}>Document Evaluator</Button>
         <Button sx={{ color: 'black' }} component={Link} to="/document-enhancer" startIcon={<EditIcon />}>Document Enhancer</Button>
       </Box>
     </Box>
@@ -454,39 +455,41 @@ function TextAnalysis() {
           Text Comparison
         </Typography>
         <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
-          Compare extracted text with correct reference text using AI.
+          Paste two texts to compare them and find out which is more professional and better using AI.
         </Typography>
 
         <form onSubmit={handleAnalyze}>
           <Grid container spacing={4}>
-            <Grid item xs={120} md={60}>
+            <Grid item xs={12} md={6}>
+              <Typography variant="h6" sx={{ mb: 2 }}>Text A</Typography>
               <TextField
-                label="Extracted Text"
                 multiline
-                rows={12}  // taller
+                rows={8}  // adjusted to match Document Evaluator
                 fullWidth
                 value={extractedText}
                 onChange={(e) => setExtractedText(e.target.value)}
                 disabled={analyzing}
-                placeholder="Paste the extracted text here..."
+                label="Paste text A here"
+                placeholder="Paste the first text here..."
                 InputProps={{
-                  sx: { fontSize: '1rem', p: 4 } // bigger font + padding
+                  sx: { fontSize: '1rem', p: 4, fontFamily: 'monospace' } // added monospace font
                 }}
               />
             </Grid>
 
-            <Grid item xs={120} md={60}>
+            <Grid item xs={12} md={6}>
+              <Typography variant="h6" sx={{ mb: 2 }}>Text B</Typography>
               <TextField
-                label="Correct Reference Text"
                 multiline
-                rows={12} // taller
+                rows={8} // adjusted to match Document Evaluator
                 fullWidth
                 value={correctText}
                 onChange={(e) => setCorrectText(e.target.value)}
                 disabled={analyzing}
-                placeholder="Paste the correct reference text here..."
+                label="Paste text B here"
+                placeholder="Paste the second text here..."
                 InputProps={{
-                  sx: { fontSize: '1rem', p: 4 }
+                  sx: { fontSize: '1rem', p: 4, fontFamily: 'monospace' } // added monospace font
                 }}
               />
             </Grid>
@@ -593,7 +596,7 @@ function AnalysisDetail() {
   if (error) return <Alert severity="error" sx={{ mt: 4 }}>{error}</Alert>;
   if (!analysis) return null;
 
-  const isComplete = analysis.analyzed_text && analysis.analyzed_text !== analysis.original_text;
+  const isComplete = analysis.analyzed_text;
 
   return (
     <Container maxWidth="xl" sx={{ minHeight: '70vh' }}>
@@ -628,8 +631,13 @@ function AnalysisDetail() {
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
                 <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
-                  Extracted Text
+                  Text A
                 </Typography>
+                {analysis.original_document && (
+                  <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
+                    From Document ID: {analysis.original_document.id} - {analysis.original_document.file_name}
+                  </Typography>
+                )}
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                   {analysis.original_text}
                 </Typography>
@@ -642,8 +650,13 @@ function AnalysisDetail() {
                 <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
                   <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
-                    Correct Reference Text
+                    Text B
                   </Typography>
+                  {analysis.correct_document && (
+                    <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
+                      From Document ID: {analysis.correct_document.id} - {analysis.correct_document.file_name}
+                    </Typography>
+                  )}
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                     {analysis.correct_text}
                   </Typography>
@@ -651,95 +664,20 @@ function AnalysisDetail() {
               </Grid>
             )}
 
-            {/* Analyzed/Corrected Text */}
-            <Grid item xs={12} md={analysis.correct_text ? 4 : 6}>
-              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <AnalyticsIcon color="info" />
-                  Analysis Result
-                </Typography>
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
-                  {(analysis.correct_text && analysis.correct_text.trim() !== '') ? analysis.correct_text : (analysis.analyzed_text || 'Analysis in progress...')}
-                </Typography>
-              </Paper>
-            </Grid>
 
-            {/* Errors Found */}
-            {isComplete && analysis.errors_found && analysis.errors_found.length > 0 && (
-              <Grid item xs={12}>
-                <Accordion>
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <ErrorIcon color="error" />
-                      Errors Found ({analysis.errors_found.length})
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    <Grid container spacing={2}>
-                      {analysis.errors_found.map((error: any, index: number) => {
-                        const isDifference = error.type.startsWith('difference-');
-                        const chipColor = isDifference ? 'warning' : 'error';
-                        const chipLabel = isDifference ? error.type.replace('difference-', '') : error.type;
 
-                        return (
-                          <Grid item xs={12} key={index}>
-                            <Card variant="outlined" sx={{ p: 2 }}>
-                              <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
-                                <Chip label={chipLabel} color={chipColor} size="small" />
-                              </Box>
-                              {error.original && (
-                                <Typography variant="body2" sx={{ mb: 1 }}>
-                                  <strong>Extracted:</strong> "{error.original}"
-                                </Typography>
-                              )}
-                              {error.corrected && (
-                                <Typography variant="body2" sx={{ mb: 1 }}>
-                                  <strong>Correct:</strong> "{error.corrected}"
-                                </Typography>
-                              )}
-                              <Typography variant="body2" color="text.secondary">
-                                {error.explanation}
-                              </Typography>
-                            </Card>
-                          </Grid>
-                        );
-                      })}
-                    </Grid>
-                  </AccordionDetails>
-                </Accordion>
-              </Grid>
-            )}
-
-            {/* Enhancements */}
-            {isComplete && analysis.enhancements && analysis.enhancements.length > 0 && (
-              <Grid item xs={12}>
-                <Accordion>
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <EnhancementIcon color="info" />
-                      Enhancement Suggestions ({analysis.enhancements.length})
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    <Grid container spacing={2}>
-                      {analysis.enhancements.map((enhancement: any, index: number) => (
-                        <Grid item xs={12} key={index}>
-                          <Card variant="outlined" sx={{ p: 2 }}>
-                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
-                              <Chip label={enhancement.type} color="info" size="small" />
-                            </Box>
-                            <Typography variant="body2" sx={{ mb: 1 }}>
-                              <strong>Suggestion:</strong> {enhancement.suggestion}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              {enhancement.explanation}
-                            </Typography>
-                          </Card>
-                        </Grid>
-                      ))}
-                    </Grid>
-                  </AccordionDetails>
-                </Accordion>
+            {/* Preferred Text */}
+            {analysis.analyzed_text && (
+              <Grid item xs={12} md={analysis.correct_text ? 4 : 6}>
+                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CheckCircleIcon color="success" />
+                    Preferred Text
+                  </Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                    {analysis.analyzed_text}
+                  </Typography>
+                </Paper>
               </Grid>
             )}
 
@@ -758,6 +696,21 @@ function AnalysisDetail() {
                 </Button>
               </Box>
             </Grid>
+
+            {/* Comparison Explanation */}
+            {isComplete && analysis.comparison_explanation && (
+              <Grid item xs={12}>
+                <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
+                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <DescriptionIcon color="primary" />
+                    Comparison Explanation
+                  </Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                    {analysis.comparison_explanation}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
           </Grid>
         </Paper>
 
@@ -769,6 +722,158 @@ function AnalysisDetail() {
             <Button onClick={handleDelete} color="error" disabled={deleting}>Delete</Button>
           </DialogActions>
         </Dialog>
+      </Box>
+    </Container>
+  );
+}
+
+function EvaluationDetail() {
+  const { id } = useParams();
+  const [evaluation, setEvaluation] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchEvaluation = async () => {
+      try {
+        const response = await axios.get(`/scanner/evaluations/${id}/`);
+        setEvaluation(response.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch evaluation.');
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluation();
+
+    // Poll for updates if evaluation is not complete
+    const interval = setInterval(() => {
+      if (evaluation && !evaluation.evaluation_summary) {
+        fetchEvaluation();
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [id, evaluation]);
+
+  if (loading) return <LinearProgress sx={{ mt: 4 }} />;
+  if (error) return <Alert severity="error" sx={{ mt: 4 }}>{error}</Alert>;
+  if (!evaluation) return null;
+
+  const isComplete = evaluation.evaluation_summary;
+
+  return (
+    <Container maxWidth="xl" sx={{ minHeight: '70vh' }}>
+      <Box p={0}>
+        <Button
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate('/document-evaluator')}
+          sx={{ mb: 3, fontWeight: 600 }}
+          color="secondary"
+          variant="outlined"
+        >
+          Back to Document Evaluator
+        </Button>
+
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+          <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
+            Document Evaluation Results
+          </Typography>
+
+          {!isComplete && (
+            <Alert severity="info" sx={{ mb: 3 }}>
+              <Box display="flex" alignItems="center" gap={1}>
+                <LinearProgress sx={{ flexGrow: 1, height: 6, borderRadius: 3 }} />
+                <Typography variant="body2">Evaluating...</Typography>
+              </Box>
+            </Alert>
+          )}
+
+          <Grid container spacing={3}>
+            {/* Text A */}
+            <Grid item xs={12} md={6}>
+              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <DescriptionIcon color="primary" />
+                  Text A
+                </Typography>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  {evaluation.text_a}
+                </Typography>
+              </Paper>
+            </Grid>
+
+            {/* Text B */}
+            <Grid item xs={12} md={6}>
+              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CheckCircleIcon color="success" />
+                  Text B
+                </Typography>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  {evaluation.text_b}
+                </Typography>
+              </Paper>
+            </Grid>
+
+            {/* Differences Found */}
+            {isComplete && evaluation.differences_found && evaluation.differences_found.length > 0 && (
+              <Grid item xs={12}>
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <ErrorIcon color="warning" />
+                      Differences and errors found ({evaluation.differences_found.length})
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      {evaluation.differences_found.map((difference: any, index: number) => (
+                        <Grid item xs={12} key={index}>
+                          <Card variant="outlined" sx={{ p: 2 }}>
+                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                              <Chip label={difference.type || 'Difference'} color="warning" size="small" />
+                            </Box>
+                            {difference.extracted && (
+                              <Typography variant="body2" sx={{ mb: 1 }}>
+                                <strong>Text A:</strong> "{difference.extracted}"
+                              </Typography>
+                            )}
+                            {difference.correct && (
+                              <Typography variant="body2" sx={{ mb: 1 }}>
+                                <strong>Text B:</strong> "{difference.correct}"
+                              </Typography>
+                            )}
+                            <Typography variant="body2" color="text.secondary">
+                              {difference.explanation}
+                            </Typography>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </AccordionDetails>
+                </Accordion>
+              </Grid>
+            )}
+
+            {/* Evaluation Summary */}
+            {isComplete && evaluation.evaluation_summary && (
+              <Grid item xs={12}>
+                <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
+                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <DescriptionIcon color="primary" />
+                    Evaluation Summary
+                  </Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                    {evaluation.evaluation_summary}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+          </Grid>
+        </Paper>
       </Box>
     </Container>
   );
@@ -912,9 +1017,9 @@ function DocumentEnhancer() {
       const poll = async () => {
         const res = await axios.get(`/scanner/enhance_task_status/${taskId}/`);
         if (res.data.status === 'SUCCESS') {
-          setEnhancedText(res.data.enhanced_text || '');
-          setErrorsFound(res.data.errors_found || []);
-          setEnhancements(res.data.enhancements || []);
+          setEnhancedText(res.data.enhancement.enhanced_text || '');
+          setErrorsFound(res.data.enhancement.errors_found || []);
+          setEnhancements(res.data.enhancement.enhancements || []);
           setLoading(false);
         } else if (res.data.status === 'FAILURE') {
           setError('Enhancement failed.');
@@ -963,6 +1068,17 @@ function DocumentEnhancer() {
                         sx={{ fontWeight: 600, px: 5, py: 1.5 }}
                       >
                         {loading ? 'Enhancing...' : 'Enhance Text'}
+                      </Button>
+
+                      <Button
+                        variant="outlined"
+                        color="secondary"
+                        component={Link}
+                        to="/enhancement-list"
+                        startIcon={<ListAltIcon />}
+                        sx={{ fontWeight: 600, px: 5, py: 1.5 }}
+                      >
+                        View History
                       </Button>
                     </Box>
                   </form>
@@ -1031,6 +1147,633 @@ function DocumentEnhancer() {
   );
 }
 
+function DocumentEvaluator() {
+  const [textA, setTextA] = useState('');
+  const [textB, setTextB] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const handleEvaluate = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!textA.trim() || !textB.trim()) {
+      setError('Please enter text in both fields.');
+      return;
+    }
+
+    setAnalyzing(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const response = await axios.post('/scanner/evaluate-texts/', {
+        text_a: textA,
+        text_b: textB
+      });
+
+      const { task_id, evaluation_id } = response.data;
+
+      // Poll for task completion
+      const pollTask = async () => {
+        try {
+          const statusResponse = await axios.get(`/scanner/evaluation_task_status/${task_id}/`);
+          const statusData = statusResponse.data;
+
+          if (statusData.status === 'SUCCESS') {
+            setAnalyzing(false);
+            setSuccess('Document evaluation completed! Redirecting to results...');
+            setTimeout(() => {
+              navigate(`/evaluation/${evaluation_id}`);
+            }, 2000);
+          } else if (statusData.status === 'FAILURE') {
+            setAnalyzing(false);
+            setError(statusData.error || 'Evaluation failed. Please try again.');
+          } else {
+            // Still pending, continue polling
+            setTimeout(pollTask, 2000);
+          }
+        } catch (pollErr: any) {
+          setAnalyzing(false);
+          setError('Failed to check evaluation status. Please try again.');
+        }
+      };
+
+      // Start polling
+      setTimeout(pollTask, 2000);
+
+    } catch (err: any) {
+      setAnalyzing(false);
+      setError(err.response?.data?.error || 'Evaluation failed. Please try again.');
+    }
+  };
+
+  return (
+    <Container
+      maxWidth="xl"
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '70vh',
+        px: 6
+      }}
+    >
+      <Paper
+        elevation={6}
+        sx={{
+          p: 8,
+          borderRadius: 6,
+          boxShadow: 6,
+          minWidth: '75%',
+          minHeight: '65vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center'
+        }}
+      >
+        <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
+          Document Evaluator
+        </Typography>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+          Paste two texts to evaluate, find differences, changes, and spelling errors using AI.
+        </Typography>
+
+        <form onSubmit={handleEvaluate}>
+          <Grid container spacing={4}>
+            <Grid item xs={12} md={6}>
+              <Typography variant="h6" sx={{ mb: 2 }}>Text A</Typography>
+              <TextField
+                multiline
+                rows={8}
+                fullWidth
+                value={textA}
+                onChange={(e) => setTextA(e.target.value)}
+                disabled={analyzing}
+                label="Paste the text for evaluation here"
+                placeholder="Paste or type the text to evaluate on..."
+                sx={{ '& .MuiInputBase-root': { fontFamily: 'monospace' } }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <Typography variant="h6" sx={{ mb: 2 }}>Text B</Typography>
+              <TextField
+                multiline
+                rows={8}
+                fullWidth
+                value={textB}
+                onChange={(e) => setTextB(e.target.value)}
+                disabled={analyzing}
+                label="Paste the correct key text for reference here"
+                placeholder="Paste or type the correct key text to refer to while evaluating..."
+                sx={{ '& .MuiInputBase-root': { fontFamily: 'monospace' } }}
+              />
+            </Grid>
+          </Grid>
+
+          <Box display="flex" justifyContent="center" gap={2} sx={{ mt: 4 }}>
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              startIcon={<AnalyticsIcon />}
+              disabled={analyzing || !textA.trim() || !textB.trim()}
+              sx={{ fontWeight: 600, px: 5, py: 2 }}
+            >
+              {analyzing ? 'Evaluating...' : 'Evaluate Texts'}
+            </Button>
+
+            <Button
+              variant="outlined"
+              color="secondary"
+              component={Link}
+              to="/evaluation-list"
+              startIcon={<ListAltIcon />}
+              sx={{ fontWeight: 600, px: 5, py: 2 }}
+            >
+              View History
+            </Button>
+          </Box>
+
+            {analyzing && (
+              <Box sx={{ mt: 3 }}>
+                <LinearProgress sx={{ borderRadius: 2, height: 10 }} />
+                <Typography variant="body2" align="center" sx={{ mt: 1, color: 'text.secondary' }}>
+                  AI is evaluating the texts...
+                </Typography>
+              </Box>
+            )}
+
+            {success && (
+              <Alert severity="success" sx={{ mt: 3 }}>
+                {success}
+              </Alert>
+            )}
+
+            {error && (
+              <Alert severity="error" sx={{ mt: 3 }}>
+                {error}
+              </Alert>
+            )}
+          </form>
+      </Paper>
+    </Container>
+  );
+}
+
+function EvaluationList() {
+  const [evaluations, setEvaluations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; evaluationId: number | null }>({ open: false, evaluationId: null });
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const fetchEvaluations = async () => {
+      try {
+        const response = await axios.get('/scanner/evaluations/');
+        setEvaluations(response.data.evaluations);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch evaluations.');
+        setLoading(false);
+      }
+    };
+
+    fetchEvaluations();
+  }, []);
+
+  const handleDelete = async () => {
+    if (!deleteDialog.evaluationId) return;
+    setDeleting(true);
+    try {
+      await axios.post(`/scanner/evaluations/${deleteDialog.evaluationId}/delete/`);
+      setEvaluations(evaluations.filter(e => e.id !== deleteDialog.evaluationId));
+      setDeleteDialog({ open: false, evaluationId: null });
+    } catch {
+      setError('Failed to delete evaluation.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
+      <Box p={2}>
+        <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
+          Document Evaluation History
+        </Typography>
+
+        <Box display="flex" justifyContent="center" mb={3}>
+          <Button
+            component={Link}
+            to="/document-evaluator"
+            variant="contained"
+            color="primary"
+            startIcon={<AnalyticsIcon />}
+            sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+          >
+            New Evaluation
+          </Button>
+        </Box>
+
+        {loading && <LinearProgress sx={{ mb: 2 }} />}
+        {error && <Alert severity="error">{error}</Alert>}
+
+        <Grid container spacing={4} justifyContent="center">
+          {evaluations.map(evaluation => (
+            <Grid item xs={12} sm={6} md={4} key={evaluation.id}>
+              <Card sx={{
+                borderRadius: 4,
+                boxShadow: 6,
+                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)',
+                minHeight: 200,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}>
+                <CardContent>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                    Evaluation #{evaluation.id}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Text A: {evaluation.text_a_preview}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Text B: {evaluation.text_b_preview}
+                  </Typography>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Created: {new Date(evaluation.created_at).toLocaleDateString()}
+                  </Typography>
+                  <Box display="flex" alignItems="center" gap={1} mb={2}>
+                    {evaluation.has_results ? (
+                      <Chip label="Complete" color="success" size="small" icon={<CheckCircleIcon />} />
+                    ) : (
+                      <Chip label="Processing" color="warning" size="small" />
+                    )}
+                  </Box>
+                  <Box display="flex" gap={1}>
+                    <Button
+                      component={Link}
+                      to={`/evaluation/${evaluation.id}`}
+                      variant="contained"
+                      color="primary"
+                      startIcon={<DescriptionIcon />}
+                      sx={{ fontWeight: 600, flex: 1 }}
+                    >
+                      View Results
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      startIcon={<DeleteIcon />}
+                      onClick={() => setDeleteDialog({ open: true, evaluationId: evaluation.id })}
+                      sx={{ fontWeight: 600 }}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {(!loading && evaluations.length === 0) && (
+          <Alert severity="info" sx={{ mt: 4, fontWeight: 600 }}>
+            No evaluations available. <Link to="/document-evaluator">Create your first evaluation</Link>
+          </Alert>
+        )}
+
+        <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, evaluationId: null })}>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          <DialogContent>
+            <Typography>Are you sure you want to delete this evaluation? This action cannot be undone.</Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDeleteDialog({ open: false, evaluationId: null })}>Cancel</Button>
+            <Button onClick={handleDelete} color="error" disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Box>
+    </Container>
+  );
+}
+
+function EnhancementList() {
+  const [enhancements, setEnhancements] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; enhancementId: number | null }>({ open: false, enhancementId: null });
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const fetchEnhancements = async () => {
+      try {
+        const response = await axios.get('/scanner/enhancements/');
+        setEnhancements(response.data.enhancements);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch enhancements.');
+        setLoading(false);
+      }
+    };
+
+    fetchEnhancements();
+  }, []);
+
+  const handleDelete = async () => {
+    if (!deleteDialog.enhancementId) return;
+    setDeleting(true);
+    try {
+      await axios.post(`/scanner/enhancements/${deleteDialog.enhancementId}/delete/`);
+      setEnhancements(enhancements.filter(e => e.id !== deleteDialog.enhancementId));
+      setDeleteDialog({ open: false, enhancementId: null });
+    } catch {
+      setError('Failed to delete enhancement.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
+      <Box p={2}>
+        <Typography variant="h4" color="secondary" fontWeight={700} align="center" gutterBottom>
+          Document Enhancement History
+        </Typography>
+
+        <Box display="flex" justifyContent="center" mb={3}>
+          <Button
+            component={Link}
+            to="/document-enhancer"
+            variant="contained"
+            color="primary"
+            startIcon={<EditIcon />}
+            sx={{ fontWeight: 600, px: 4, py: 1.5 }}
+          >
+            New Enhancement
+          </Button>
+        </Box>
+
+        {loading && <LinearProgress sx={{ mb: 2 }} />}
+        {error && <Alert severity="error">{error}</Alert>}
+
+        <Grid container spacing={4} justifyContent="center">
+          {enhancements.map(enhancement => (
+            <Grid item xs={12} sm={6} md={4} key={enhancement.id}>
+              <Card sx={{
+                borderRadius: 4,
+                boxShadow: 6,
+                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)',
+                minHeight: 200,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}>
+                <CardContent>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                    Enhancement #{enhancement.id}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Original: {enhancement.original_text_preview}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Enhanced: {enhancement.enhanced_text_preview}
+                  </Typography>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                    Created: {new Date(enhancement.created_at).toLocaleDateString()}
+                  </Typography>
+                  <Box display="flex" alignItems="center" gap={1} mb={2}>
+                    {enhancement.has_results ? (
+                      <Chip label="Complete" color="success" size="small" icon={<CheckCircleIcon />} />
+                    ) : (
+                      <Chip label="Processing" color="warning" size="small" />
+                    )}
+                  </Box>
+                  <Box display="flex" gap={1}>
+                    <Button
+                      component={Link}
+                      to={`/enhancement/${enhancement.id}`}
+                      variant="contained"
+                      color="primary"
+                      startIcon={<DescriptionIcon />}
+                      sx={{ fontWeight: 600, flex: 1 }}
+                    >
+                      View Results
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      startIcon={<DeleteIcon />}
+                      onClick={() => setDeleteDialog({ open: true, enhancementId: enhancement.id })}
+                      sx={{ fontWeight: 600 }}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {(!loading && enhancements.length === 0) && (
+          <Alert severity="info" sx={{ mt: 4, fontWeight: 600 }}>
+            No enhancements available. <Link to="/document-enhancer">Create your first enhancement</Link>
+          </Alert>
+        )}
+
+        <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, enhancementId: null })}>
+          <DialogTitle>Confirm Deletion</DialogTitle>
+          <DialogContent>
+            <Typography>Are you sure you want to delete this enhancement? This action cannot be undone.</Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDeleteDialog({ open: false, enhancementId: null })}>Cancel</Button>
+            <Button onClick={handleDelete} color="error" disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Box>
+    </Container>
+  );
+}
+
+function EnhancementDetail() {
+  const { id } = useParams();
+  const [enhancement, setEnhancement] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchEnhancement = async () => {
+      try {
+        const response = await axios.get(`/scanner/enhancements/${id}/`);
+        setEnhancement(response.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch enhancement.');
+        setLoading(false);
+      }
+    };
+
+    fetchEnhancement();
+
+    // Poll for updates if enhancement is not complete
+    const interval = setInterval(() => {
+      if (enhancement && !enhancement.enhanced_text) {
+        fetchEnhancement();
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [id, enhancement]);
+
+  if (loading) return <LinearProgress sx={{ mt: 4 }} />;
+  if (error) return <Alert severity="error" sx={{ mt: 4 }}>{error}</Alert>;
+  if (!enhancement) return null;
+
+  const isComplete = enhancement.enhanced_text;
+
+  return (
+    <Container maxWidth="xl" sx={{ minHeight: '70vh' }}>
+      <Box p={0}>
+        <Button
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate('/enhancement-list')}
+          sx={{ mb: 3, fontWeight: 600 }}
+          color="secondary"
+          variant="outlined"
+        >
+          Back to Enhancement List
+        </Button>
+
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+          <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
+            Document Enhancement Results
+          </Typography>
+
+          {!isComplete && (
+            <Alert severity="info" sx={{ mb: 3 }}>
+              <Box display="flex" alignItems="center" gap={1}>
+                <LinearProgress sx={{ flexGrow: 1, height: 6, borderRadius: 3 }} />
+                <Typography variant="body2">Enhancing...</Typography>
+              </Box>
+            </Alert>
+          )}
+
+          <Grid container spacing={3}>
+            {/* Original Text */}
+            <Grid item xs={12} md={6}>
+              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <DescriptionIcon color="primary" />
+                  Original Text
+                </Typography>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  {enhancement.original_text}
+                </Typography>
+              </Paper>
+            </Grid>
+
+            {/* Enhanced Text */}
+            {isComplete && enhancement.enhanced_text && (
+              <Grid item xs={12} md={6}>
+                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <CheckCircleIcon color="success" />
+                    Enhanced Text
+                  </Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                    {enhancement.enhanced_text}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+
+            {/* Errors Found */}
+            {isComplete && enhancement.errors_found && enhancement.errors_found.length > 0 && (
+              <Grid item xs={12}>
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <ErrorIcon color="warning" />
+                      Errors Found ({enhancement.errors_found.length})
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      {enhancement.errors_found.map((error: any, index: number) => (
+                        <Grid item xs={12} key={index}>
+                          <Card variant="outlined" sx={{ p: 2 }}>
+                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                              <Chip label={error.type || 'Error'} color="warning" size="small" />
+                            </Box>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                              <strong>Original:</strong> "{error.original}"
+                            </Typography>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                              <strong>Corrected:</strong> "{error.corrected}"
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {error.explanation}
+                            </Typography>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </AccordionDetails>
+                </Accordion>
+              </Grid>
+            )}
+
+            {/* Enhancement Suggestions */}
+            {isComplete && enhancement.enhancements && enhancement.enhancements.length > 0 && (
+              <Grid item xs={12}>
+                <Accordion>
+                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <EditIcon color="primary" />
+                      Enhancement Suggestions ({enhancement.enhancements.length})
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Grid container spacing={2}>
+                      {enhancement.enhancements.map((enh: any, index: number) => (
+                        <Grid item xs={12} key={index}>
+                          <Card variant="outlined" sx={{ p: 2 }}>
+                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
+                              <Chip label={enh.type || 'Enhancement'} color="primary" size="small" />
+                            </Box>
+                            <Typography variant="body2" sx={{ mb: 1 }}>
+                              <strong>Suggestion:</strong> {enh.suggestion}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {enh.explanation}
+                            </Typography>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </AccordionDetails>
+                </Accordion>
+              </Grid>
+            )}
+          </Grid>
+        </Paper>
+      </Box>
+    </Container>
+  );
+}
+
 function App() {
   return (
     <Router>
@@ -1051,9 +1794,14 @@ function App() {
           <Route path="/list" element={<DocumentList />} />
           <Route path="/detail/:id" element={<DocumentDetail />} />
           <Route path="/text-analysis" element={<TextAnalysis />} />
+          <Route path="/document-evaluator" element={<DocumentEvaluator />} />
           <Route path="/analysis-list" element={<AnalysisList />} />
+          <Route path="/evaluation-list" element={<EvaluationList />} />
           <Route path="/analysis/:id" element={<AnalysisDetail />} />
+          <Route path="/evaluation/:id" element={<EvaluationDetail />} />
           <Route path="/document-enhancer" element={<DocumentEnhancer />} />
+          <Route path="/enhancement-list" element={<EnhancementList />} />
+          <Route path="/enhancement/:id" element={<EnhancementDetail />} />
           <Route path="*" element={<UploadDocument />} />
         </Routes>
       </ContainerRoot>
