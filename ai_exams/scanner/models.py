@@ -45,6 +45,8 @@ class DocumentEvaluation(models.Model):
     differences_found = models.JSONField(default=list, blank=True)
     evaluation_summary = models.TextField(blank=True, null=True)
     preferred_text = models.CharField(blank=True, choices=[('text_a', 'Text A'), ('text_b', 'Text B')], max_length=10, null=True)
+    marks_obtained = models.FloatField(blank=True, null=True)
+    total_marks = models.FloatField(default=10.0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

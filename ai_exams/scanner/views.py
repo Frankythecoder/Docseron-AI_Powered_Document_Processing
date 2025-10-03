@@ -425,6 +425,8 @@ def evaluation_detail(request, evaluation_id):
             'differences_found': evaluation.differences_found,
             'evaluation_summary': evaluation.evaluation_summary,
             'preferred_text': evaluation.preferred_text,
+            'marks_obtained': evaluation.marks_obtained,
+            'total_marks': evaluation.total_marks,
             'created_at': evaluation.created_at.isoformat(),
             'updated_at': evaluation.updated_at.isoformat()
         })
@@ -455,6 +457,8 @@ def evaluation_task_status(request, task_id):
                     'differences_found': evaluation.differences_found,
                     'evaluation_summary': evaluation.evaluation_summary,
                     'preferred_text': evaluation.preferred_text,
+                    'marks_obtained': evaluation.marks_obtained,
+                    'total_marks': evaluation.total_marks,
                     'created_at': evaluation.created_at.isoformat(),
                     'updated_at': evaluation.updated_at.isoformat()
                 }
@@ -485,6 +489,8 @@ def evaluation_list(request):
                 'text_a_preview': evaluation.text_a[:100] + '...' if len(evaluation.text_a) > 100 else evaluation.text_a,
                 'text_b_preview': evaluation.text_b[:100] + '...' if len(evaluation.text_b) > 100 else evaluation.text_b,
                 'preferred_text': evaluation.preferred_text,
+                'marks_obtained': evaluation.marks_obtained,
+                'total_marks': evaluation.total_marks,
                 'created_at': evaluation.created_at.isoformat(),
                 'has_results': bool(evaluation.evaluation_summary)
             })

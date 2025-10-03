@@ -858,6 +858,60 @@ function EvaluationDetail() {
               </Grid>
             )}
 
+            {/* Marks Obtained */}
+            {isComplete && evaluation.marks_obtained !== null && evaluation.marks_obtained !== undefined && (() => {
+              const marks = evaluation.marks_obtained;
+              const totalMarks = evaluation.total_marks || 10;
+              
+              // Calculate color based on marks out of 10
+              let backgroundColor, borderColor, titleColor, scoreColor;
+              
+              if (marks < 4) {
+                // Red for poor performance (0-3.99)
+                backgroundColor = '#ffebee';
+                borderColor = '#f44336';
+                titleColor = '#c62828';
+                scoreColor = '#b71c1c';
+              } else if (marks < 8) {
+                // Yellow/Orange for average performance (4-6.99)
+                backgroundColor = '#fff8e1';
+                borderColor = '#ffa726';
+                titleColor = '#f57c00';
+                scoreColor = '#e65100';
+              } else {
+                // Green for good performance (7-10)
+                backgroundColor = '#e8f5e9';
+                borderColor = '#4caf50';
+                titleColor = '#2e7d32';
+                scoreColor = '#1b5e20';
+              }
+              
+              return (
+                <Grid item xs={12}>
+                  <Paper 
+                    variant="outlined" 
+                    sx={{ 
+                      p: 3, 
+                      mt: 3, 
+                      backgroundColor, 
+                      border: `2px solid ${borderColor}`,
+                      textAlign: 'center'
+                    }}
+                  >
+                    <Typography variant="h5" fontWeight={700} sx={{ mb: 1, color: titleColor }}>
+                      Final Evaluation Score
+                    </Typography>
+                    <Typography variant="h3" fontWeight={800} sx={{ color: scoreColor }}>
+                      {marks} / {totalMarks}
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+                      Text A scored {marks} marks out of {totalMarks} when compared to Text B
+                    </Typography>
+                  </Paper>
+                </Grid>
+              );
+            })()}
+
             {/* Evaluation Summary */}
             {isComplete && evaluation.evaluation_summary && (
               <Grid item xs={12}>
@@ -1408,6 +1462,13 @@ function EvaluationList() {
                   <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
                     Created: {new Date(evaluation.created_at).toLocaleDateString()}
                   </Typography>
+                  {evaluation.marks_obtained !== null && evaluation.marks_obtained !== undefined && (
+                    <Box sx={{ mb: 2, p: 1.5, backgroundColor: '#ffffffff', borderRadius: 2, textAlign: 'center' }}>
+                      <Typography variant="h6" fontWeight={700} sx={{ color: 'blue' }}>
+                        Score: {evaluation.marks_obtained}/{evaluation.total_marks || 10}
+                      </Typography>
+                    </Box>
+                  )}
                   <Box display="flex" alignItems="center" gap={1} mb={2}>
                     {evaluation.has_results ? (
                       <Chip label="Complete" color="success" size="small" icon={<CheckCircleIcon />} />

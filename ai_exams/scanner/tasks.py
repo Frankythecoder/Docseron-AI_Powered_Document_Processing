@@ -293,6 +293,8 @@ def evaluate_texts_with_openai(evaluation_id):
 
         Identify specific issues in Text A and how they differ from Text B. Provide suggestions for corrections and improvements to align Text A with Text B.
 
+        Additionally, provide a final evaluation score for Text A out of 10 marks, where Text B represents the perfect answer (10/10). Consider the severity and number of differences, errors, and how well Text A conveys the same meaning as Text B when assigning the marks.
+
         Return your response in JSON format with the following structure:
         {{
             "evaluation_summary": "detailed analysis of how Text A differs from Text B and suggestions for improvement",
@@ -303,7 +305,8 @@ def evaluate_texts_with_openai(evaluation_id):
                     "text_b_segment": "corresponding segment from text_b",
                     "explanation": "what the difference is and how to correct Text A to match Text B"
                 }}
-            ]
+            ],
+            "marks_obtained": <numeric value out of 10>
         }}
 
         Text A (submitted text):
@@ -343,6 +346,7 @@ def evaluate_texts_with_openai(evaluation_id):
             evaluation.differences_found = result.get('differences_found', [])
             evaluation.evaluation_summary = result.get('evaluation_summary', '')
             evaluation.preferred_text = 'text_b'  # Text B is the correct reference
+            evaluation.marks_obtained = result.get('marks_obtained', None)
 
             evaluation.save()
             return evaluation_id
