@@ -27,20 +27,32 @@ const PaperNavbarFixed = () => (
       left: 0,
       width: '100%',
       zIndex: 1300, // above content
-      background: 'linear-gradient(90deg, #1976d2 0%, #21cbf3 100%)',
+      background: 'linear-gradient(90deg, #08000cff 0%, #300047ff 100%)',
       p: 2
     }}
   >
     <Box display="flex" alignItems="center" justifyContent="space-between">
-      <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 1, color: '#ffffffff' }}>
-        AI Exams
-      </Typography>
+      <Box display="flex" alignItems="center">
+        <DescriptionIcon sx={{ mr: 1, color: '#ffffffff' }} />
+        <Typography variant="h4" sx={{
+          fontWeight: 700,
+          letterSpacing: 1,
+          fontFamily: 'serif',
+          background: 'linear-gradient(45deg, #9900ffff, #ffffffff)',
+          '-webkit-background-clip': 'text',
+          '-webkit-text-fill-color': 'transparent',
+          backgroundClip: 'text',
+          textFillColor: 'transparent'
+        }}>
+          Docseron
+        </Typography>
+      </Box>
       <Box>
-        <Button sx={{ color: 'black' }} component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
-        <Button sx={{ color: 'black' }} component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
-        <Button sx={{ color: 'black' }} component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
-        <Button sx={{ color: 'black' }} component={Link} to="/document-evaluator" startIcon={<AnalyticsIcon />}>Document Evaluator</Button>
-        <Button sx={{ color: 'black' }} component={Link} to="/document-enhancer" startIcon={<EditIcon />}>Document Enhancer</Button>
+        <Button sx={{ color: 'white' }} component={Link} to="/upload" startIcon={<UploadFileIcon />}>Upload</Button>
+        <Button sx={{ color: 'white' }} component={Link} to="/list" startIcon={<ListAltIcon />}>Documents</Button>
+        <Button sx={{ color: 'white' }} component={Link} to="/text-analysis" startIcon={<AnalyticsIcon />}>Document Comparison</Button>
+        <Button sx={{ color: 'white' }} component={Link} to="/document-evaluator" startIcon={<AnalyticsIcon />}>Document Evaluator</Button>
+        <Button sx={{ color: 'white' }} component={Link} to="/document-enhancer" startIcon={<EditIcon />}>Document Enhancer</Button>
       </Box>
     </Box>
   </Paper>
@@ -131,11 +143,11 @@ function UploadDocument() {
 
   return (
     <Container maxWidth="xl" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh', px: 6 }}>
-      <Paper elevation={6} sx={{ p: 5, width: '100%', borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)' }}>
-        <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
+      <Paper elevation={6} sx={{ p: 5, width: '100%', borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+        <Typography variant="h4" color="#0066ffff" fontWeight={700} align="center" gutterBottom>
           Upload Document
         </Typography>
-        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: '#000000ff' }}>
           Select an image or PDF to extract text using AI.
         </Typography>
         <form onSubmit={handleUpload} style={{ width: '100%' }}>
@@ -146,7 +158,7 @@ function UploadDocument() {
                 component="label"
                 startIcon={<UploadFileIcon />}
                 fullWidth
-                color="secondary"
+                color="primary"
                 sx={{ fontWeight: 600, py: 1.5 }}
                 disabled={uploading}
               >
@@ -230,7 +242,7 @@ function DocumentList() {
         <Grid container spacing={4} justifyContent="center">
           {documents.map(doc => (
             <Grid item xs={12} sm={6} md={4} key={doc.id}>
-              <Card sx={{ borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)', minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <Card sx={{ borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
                   <CardContent sx={{ textAlign: 'center', pt: 4 }}>
                     <DescriptionIcon color="primary" sx={{ fontSize: 48, mb: 1 }} />
@@ -321,7 +333,7 @@ function DocumentDetail() {
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/list')} sx={{ mb: 3, fontWeight: 600 }} color="secondary" variant="outlined">
           Back to List
         </Button>
-        <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+        <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
           <Grid container spacing={4}>
             <Grid item xs={12} md={5}>
               <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%">
@@ -448,7 +460,8 @@ function TextAnalysis() {
           minHeight: '65vh',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center'
+          justifyContent: 'center',
+          background:'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)'
         }}
       >
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
@@ -611,7 +624,7 @@ function AnalysisDetail() {
           Back to Analysis List
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Comparison Results
           </Typography>
@@ -777,7 +790,7 @@ function EvaluationDetail() {
           Back to Document Evaluator
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Evaluation Results
           </Typography>
@@ -983,7 +996,7 @@ function AnalysisList() {
               <Card sx={{ 
                 borderRadius: 4, 
                 boxShadow: 6, 
-                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)', 
+                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', 
                 minHeight: 200, 
                 display: 'flex', 
                 flexDirection: 'column', 
@@ -1092,7 +1105,7 @@ function DocumentEnhancer() {
 
   return (
     <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
-      <Card sx={{ mb: 3, backgroundColor: 'white', boxShadow: 3, borderRadius: 4 }}>
+      <Card sx={{ mb: 3, backgroundColor: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', boxShadow: 3, borderRadius: 4 }}>
           <CardContent sx={{ p: 3 }}>
             <Box p={2}>
               <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
@@ -1293,7 +1306,8 @@ function DocumentEvaluator() {
           minHeight: '65vh',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center'
+          justifyContent: 'center',
+          background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)'
         }}
       >
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
@@ -1466,7 +1480,7 @@ function EvaluationList() {
               <Card sx={{
                 borderRadius: 4,
                 boxShadow: 6,
-                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)',
+                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)',
                 minHeight: 200,
                 display: 'flex',
                 flexDirection: 'column',
@@ -1614,7 +1628,7 @@ function EnhancementList() {
               <Card sx={{
                 borderRadius: 4,
                 boxShadow: 6,
-                background: 'linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%)',
+                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)',
                 minHeight: 200,
                 display: 'flex',
                 flexDirection: 'column',
@@ -1740,7 +1754,7 @@ function EnhancementDetail() {
           Back to Enhancement List
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)' }}>
+        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Enhancement Results
           </Typography>
@@ -1864,7 +1878,7 @@ function App() {
       <ScrollToTop />
       <GlobalStyles styles={{
         html: { height: '100%' },
-        body: { margin: 0, minHeight: '250%', height: '220%', background: 'linear-gradient(135deg, #43cea2 0%, #185a9d 100%)' },
+        body: { margin: 0, minHeight: '250%', height: '220%', background: 'linear-gradient(45deg, #300047ff, #08000cff)' },
         '#root': { height: '100%' }
       }} />
 
