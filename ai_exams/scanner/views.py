@@ -384,12 +384,22 @@ def evaluate_texts(request):
 
             text_a = data.get('text_a', '').strip()
             text_b = data.get('text_b', '').strip()
+            total_marks = data.get('total_marks', 10.0)
+
+            # Validate total_marks
+            try:
+                total_marks = float(total_marks)
+                if total_marks <= 0:
+                    return http.JsonResponse({'error': 'Total marks must be greater than 0'}, status=400)
+            except (ValueError, TypeError):
+                return http.JsonResponse({'error': 'Invalid total marks value'}, status=400)
 
             if text_a and text_b:
                 # Create new evaluation
                 evaluation = models.DocumentEvaluation.objects.create(
                     text_a=text_a,
-                    text_b=text_b
+                    text_b=text_b,
+                    total_marks=total_marks
                 )
 
                 # Start the evaluation task

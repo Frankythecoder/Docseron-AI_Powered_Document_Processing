@@ -863,23 +863,24 @@ function EvaluationDetail() {
               const marks = evaluation.marks_obtained;
               const totalMarks = evaluation.total_marks || 10;
               
-              // Calculate color based on marks out of 10
+              // Calculate percentage to determine color
+              const percentage = (marks / totalMarks) * 100;
               let backgroundColor, borderColor, titleColor, scoreColor;
               
-              if (marks < 4) {
-                // Red for poor performance (0-3.99)
+              if (percentage < 40) {
+                // Red for poor performance (0-39%)
                 backgroundColor = '#ffebee';
                 borderColor = '#f44336';
                 titleColor = '#c62828';
                 scoreColor = '#b71c1c';
-              } else if (marks < 8) {
-                // Yellow/Orange for average performance (4-6.99)
+              } else if (percentage < 70) {
+                // Yellow/Orange for average performance (40-69%)
                 backgroundColor = '#fff8e1';
                 borderColor = '#ffa726';
                 titleColor = '#f57c00';
                 scoreColor = '#e65100';
               } else {
-                // Green for good performance (7-10)
+                // Green for good performance (70-100%)
                 backgroundColor = '#e8f5e9';
                 borderColor = '#4caf50';
                 titleColor = '#2e7d32';
@@ -1204,6 +1205,7 @@ function DocumentEnhancer() {
 function DocumentEvaluator() {
   const [textA, setTextA] = useState('');
   const [textB, setTextB] = useState('');
+  const [totalMarks, setTotalMarks] = useState<number>(10);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -1217,6 +1219,11 @@ function DocumentEvaluator() {
       return;
     }
 
+    if (totalMarks <= 0) {
+      setError('Total marks must be greater than 0.');
+      return;
+    }
+
     setAnalyzing(true);
     setError(null);
     setSuccess(null);
@@ -1224,7 +1231,8 @@ function DocumentEvaluator() {
     try {
       const response = await axios.post('/scanner/evaluate-texts/', {
         text_a: textA,
-        text_b: textB
+        text_b: textB,
+        total_marks: totalMarks
       });
 
       const { task_id, evaluation_id } = response.data;
@@ -1325,6 +1333,21 @@ function DocumentEvaluator() {
                 placeholder="Paste or type the correct key text to refer to while evaluating..."
                 sx={{ '& .MuiInputBase-root': { fontFamily: 'monospace' } }}
               />
+            </Grid>
+
+            <Grid item xs={12}>
+              <Box display="flex" alignItems="center" justifyContent="center" gap={2}>
+                <Typography variant="h6">Total Marks:</Typography>
+                <TextField
+                  type="number"
+                  value={totalMarks}
+                  onChange={(e) => setTotalMarks(Number(e.target.value))}
+                  disabled={analyzing}
+                  inputProps={{ min: 1, step: 0.5 }}
+                  sx={{ width: '150px' }}
+                  label="Total Marks"
+                />
+              </Box>
             </Grid>
           </Grid>
 

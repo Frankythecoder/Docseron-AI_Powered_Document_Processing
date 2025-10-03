@@ -279,6 +279,9 @@ def evaluate_texts_with_openai(evaluation_id):
         # Initialize OpenAI client
         client = OpenAI(api_key=api_key)
 
+        # Get total marks for this evaluation
+        total_marks = evaluation.total_marks
+
         # Create the prompt for text evaluation and comparison
         prompt = f"""
         Text A is the submitted text, and Text B is the correct reference text. Evaluate Text A by comparing it to Text B, identifying all differences, errors in Text A relative to Text B, and suggest improvements to make Text A match Text B better.
@@ -293,7 +296,7 @@ def evaluate_texts_with_openai(evaluation_id):
 
         Identify specific issues in Text A and how they differ from Text B. Provide suggestions for corrections and improvements to align Text A with Text B.
 
-        Additionally, provide a final evaluation score for Text A out of 10 marks, where Text B represents the perfect answer (10/10). Consider the severity and number of differences, errors, and how well Text A conveys the same meaning as Text B when assigning the marks.
+        Additionally, provide a final evaluation score for Text A out of {total_marks} marks, where Text B represents the perfect answer ({total_marks}/{total_marks}). Consider the severity and number of differences, errors, and how well Text A conveys the same meaning as Text B when assigning the marks.
 
         Return your response in JSON format with the following structure:
         {{
@@ -306,7 +309,7 @@ def evaluate_texts_with_openai(evaluation_id):
                     "explanation": "what the difference is and how to correct Text A to match Text B"
                 }}
             ],
-            "marks_obtained": <numeric value out of 10>
+            "marks_obtained": <numeric value out of {total_marks}>
         }}
 
         Text A (submitted text):
