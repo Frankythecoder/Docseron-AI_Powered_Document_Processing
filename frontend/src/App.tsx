@@ -1300,7 +1300,7 @@ function DocumentEvaluator() {
           Document Evaluator
         </Typography>
         <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
-          Paste two texts to evaluate, find differences, changes, and spelling errors using AI.
+          Paste two texts to evaluate, find differences, changes, spelling errors and provide a final evaluation score based on the custom set total marks for evaluation using AI.
         </Typography>
 
         <form onSubmit={handleEvaluate}>
