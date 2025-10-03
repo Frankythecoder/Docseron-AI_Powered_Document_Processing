@@ -1092,7 +1092,7 @@ function DocumentEnhancer() {
 
   return (
     <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
-      <Card sx={{ mb: 3, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
+      <Card sx={{ mb: 3, backgroundColor: 'white', boxShadow: 3, borderRadius: 4 }}>
           <CardContent sx={{ p: 3 }}>
             <Box p={2}>
               <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
@@ -1337,15 +1337,15 @@ function DocumentEvaluator() {
 
             <Grid item xs={12}>
               <Box display="flex" alignItems="center" justifyContent="center" gap={2}>
-                <Typography variant="h6">Total Marks:</Typography>
+                <Typography variant="h6">Set the total marks for evaluation:</Typography>
                 <TextField
                   type="number"
                   value={totalMarks}
                   onChange={(e) => setTotalMarks(Number(e.target.value))}
                   disabled={analyzing}
-                  inputProps={{ min: 1, step: 0.5 }}
+                  inputProps={{ min: 1, max: 100, step: 1 }}
                   sx={{ width: '150px' }}
-                  label="Total Marks"
+                  label="Total evaluation marks"
                 />
               </Box>
             </Grid>
