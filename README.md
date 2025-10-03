@@ -1,4 +1,4 @@
-# Docseron-AI
+# DocseronAI
 
 A comprehensive AI-powered full-stack web application for processing exam documents and evaluating student submissions. Features OCR text extraction, text analysis, comparison, evaluation, and enhancement capabilities. Built with Django (backend), Celery (async processing), Redis (task broker), and a modern React (Vite, Material-UI) frontend.
 
