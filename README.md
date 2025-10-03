@@ -59,6 +59,9 @@ A full-stack web application for uploading, processing, and extracting text from
    ```bash
    python manage.py runserver
    ```
+3. **Install and run Docker Desktop**
+   - Download, install and keep Docker desktop running on your local machnie for celery to task properly.
+
 7. **Start Celery worker (in a new terminal):**
    ```bash
    celery -A ai_exams worker --loglevel=info
