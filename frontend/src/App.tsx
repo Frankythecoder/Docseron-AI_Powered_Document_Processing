@@ -33,9 +33,9 @@ const PaperNavbarFixed = () => (
   >
     <Box display="flex" alignItems="center" justifyContent="space-between">
       <Box display="flex" alignItems="center">
-        <DescriptionIcon sx={{ mr: 1, color: '#ffffffff' }} />
         <Typography variant="h4" sx={{
           fontWeight: 700,
+          marginLeft: 2,
           letterSpacing: 1,
           fontFamily: 'serif',
           background: 'linear-gradient(45deg, #9900ffff, #ffffffff)',
@@ -44,7 +44,7 @@ const PaperNavbarFixed = () => (
           backgroundClip: 'text',
           textFillColor: 'transparent'
         }}>
-          Docseron
+          DocseronAI
         </Typography>
       </Box>
       <Box>
@@ -148,7 +148,7 @@ function UploadDocument() {
           Upload Document
         </Typography>
         <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: '#000000ff' }}>
-          Select an image or PDF to extract text using AI.
+          Select an image or PDF to extract text using AI-powered OCR.
         </Typography>
         <form onSubmit={handleUpload} style={{ width: '100%' }}>
           <Grid container spacing={2} alignItems="center" justifyContent="center">
@@ -158,7 +158,7 @@ function UploadDocument() {
                 component="label"
                 startIcon={<UploadFileIcon />}
                 fullWidth
-                color="primary"
+                color="secondary"
                 sx={{ fontWeight: 600, py: 1.5 }}
                 disabled={uploading}
               >
@@ -262,7 +262,7 @@ function DocumentList() {
                 ))}
                 <CardContent>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>ID: {doc.id}</Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'inherit' }}>
                     Extracted Text: {doc.extracted_text?.slice(0, 80) || 'None'}{doc.extracted_text && doc.extracted_text.length > 80 ? '...' : ''}
                   </Typography>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -353,11 +353,10 @@ function DocumentDetail() {
                 Document Detail
               </Typography>
               <Typography variant="subtitle1" sx={{ mb: 1 }}><b>ID:</b> {doc.id}</Typography>
-              <Typography variant="subtitle2" sx={{ mb: 2 }}><b>File Name:</b> {doc.file_name}</Typography>
               <Box mt={2}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>Extracted Text</Typography>
+                <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 1 }}>Extracted Text</Typography>
                 <Paper variant="outlined" sx={{ background: '#f5f5f5', p: 2, borderRadius: 2, minHeight: 120 }}>
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>{doc.extracted_text || 'None'}</Typography>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>{doc.extracted_text || 'None'}</Typography>
                 </Paper>
               </Box>
               <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
@@ -467,7 +466,7 @@ function TextAnalysis() {
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
           Text Comparison
         </Typography>
-        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.inherit' }}>
           Paste two texts to compare them and find out which is more professional and better using AI.
         </Typography>
 
@@ -485,7 +484,7 @@ function TextAnalysis() {
                 label="Paste text A here"
                 placeholder="Paste the first text here..."
                 InputProps={{
-                  sx: { fontSize: '1rem', p: 4, fontFamily: 'monospace' } // added monospace font
+                  sx: { fontSize: '1rem', p: 4 }
                 }}
               />
             </Grid>
@@ -502,7 +501,7 @@ function TextAnalysis() {
                 label="Paste text B here"
                 placeholder="Paste the second text here..."
                 InputProps={{
-                  sx: { fontSize: '1rem', p: 4, fontFamily: 'monospace' } // added monospace font
+                  sx: { fontSize: '1rem', p: 4 }
                 }}
               />
             </Grid>
@@ -642,7 +641,7 @@ function AnalysisDetail() {
             {/* Extracted Text */}
             <Grid item xs={12} md={4}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Text A
                 </Typography>
@@ -651,7 +650,7 @@ function AnalysisDetail() {
                     From Document ID: {analysis.original_document.id} - {analysis.original_document.file_name}
                   </Typography>
                 )}
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {analysis.original_text}
                 </Typography>
               </Paper>
@@ -661,7 +660,7 @@ function AnalysisDetail() {
             {analysis.correct_text && (
               <Grid item xs={12} md={4}>
                 <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Text B
                   </Typography>
@@ -670,7 +669,7 @@ function AnalysisDetail() {
                       From Document ID: {analysis.correct_document.id} - {analysis.correct_document.file_name}
                     </Typography>
                   )}
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.correct_text}
                   </Typography>
                 </Paper>
@@ -683,11 +682,11 @@ function AnalysisDetail() {
             {analysis.analyzed_text && (
               <Grid item xs={12} md={analysis.correct_text ? 4 : 6}>
                 <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Preferred Text
                   </Typography>
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.analyzed_text}
                   </Typography>
                 </Paper>
@@ -714,11 +713,11 @@ function AnalysisDetail() {
             {isComplete && analysis.comparison_explanation && (
               <Grid item xs={12}>
                 <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="h6" color={'purple'} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <DescriptionIcon color="primary" />
                     Comparison Explanation
                   </Typography>
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.comparison_explanation}
                   </Typography>
                 </Paper>
@@ -808,11 +807,11 @@ function EvaluationDetail() {
             {/* Text A */}
             <Grid item xs={12} md={6}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Text A
                 </Typography>
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {evaluation.text_a}
                 </Typography>
               </Paper>
@@ -821,11 +820,11 @@ function EvaluationDetail() {
             {/* Text B */}
             <Grid item xs={12} md={6}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircleIcon color="success" />
                   Text B
                 </Typography>
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {evaluation.text_b}
                 </Typography>
               </Paper>
@@ -836,7 +835,7 @@ function EvaluationDetail() {
               <Grid item xs={12}>
                 <Accordion>
                   <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <ErrorIcon color="warning" />
                       Differences and errors found ({evaluation.differences_found.length})
                     </Typography>
@@ -859,7 +858,7 @@ function EvaluationDetail() {
                                 <strong>Text B:</strong> "{difference.correct}"
                               </Typography>
                             )}
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="text.inherit">
                               {difference.explanation}
                             </Typography>
                           </Card>
@@ -918,7 +917,7 @@ function EvaluationDetail() {
                     <Typography variant="h3" fontWeight={800} sx={{ color: scoreColor }}>
                       {marks} / {totalMarks}
                     </Typography>
-                    <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'text.inherit' }}>
                       Text A scored {marks} marks out of {totalMarks} when compared to Text B
                     </Typography>
                   </Paper>
@@ -930,11 +929,11 @@ function EvaluationDetail() {
             {isComplete && evaluation.evaluation_summary && (
               <Grid item xs={12}>
                 <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <DescriptionIcon color="primary" />
                     Evaluation Summary
                   </Typography>
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {evaluation.evaluation_summary}
                   </Typography>
                 </Paper>
@@ -1006,10 +1005,10 @@ function AnalysisList() {
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Analysis #{analysis.id}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.inherit' }}>
                     {analysis.original_text}
                   </Typography>
-                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.inherit' }}>
                     Created: {new Date(analysis.created_at).toLocaleDateString()}
                   </Typography>
                   <Box display="flex" alignItems="center" gap={1} mb={2}>
@@ -1111,7 +1110,7 @@ function DocumentEnhancer() {
               <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
                 Document Enhancer
               </Typography>
-              <Typography variant="subtitle1" sx={{ mb: 3, color: 'text.secondary' }}>
+              <Typography variant="subtitle1" sx={{ mb: 3, color: 'text.inherit' }}>
                 Enhance your text to be more professional and grammatically correct using AI.
               </Typography>
 
@@ -1160,7 +1159,7 @@ function DocumentEnhancer() {
               {enhancedText && (
                 <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
                   <CardContent sx={{ p: 3 }}>
-                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Enhanced Text
                     </Typography>
                     <Paper variant="outlined" sx={{ p: 2, whiteSpace: 'pre-line', backgroundColor: '#f5f5f5' }}>
@@ -1173,7 +1172,7 @@ function DocumentEnhancer() {
               {errorsFound.length > 0 && (
                 <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
                   <CardContent sx={{ p: 3 }}>
-                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Errors Found ({errorsFound.length})
                     </Typography>
                     {errorsFound.map((error, index) => (
@@ -1183,7 +1182,7 @@ function DocumentEnhancer() {
                         </Typography>
                         <Typography variant="body2"><strong>Original:</strong> {error.original}</Typography>
                         <Typography variant="body2"><strong>Corrected:</strong> {error.corrected}</Typography>
-                        <Typography variant="body2" color="text.secondary">{error.explanation}</Typography>
+                        <Typography variant="body2" color="text.inherit">{error.explanation}</Typography>
                       </Paper>
                     ))}
                   </CardContent>
@@ -1193,7 +1192,7 @@ function DocumentEnhancer() {
               {enhancements.length > 0 && (
                 <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
                   <CardContent sx={{ p: 3 }}>
-                    <Typography variant="h6" fontWeight={600} gutterBottom>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Enhancement Suggestions ({enhancements.length})
                     </Typography>
                     {enhancements.map((enhancement, index) => (
@@ -1202,7 +1201,7 @@ function DocumentEnhancer() {
                           {enhancement.type}
                         </Typography>
                         <Typography variant="body2"><strong>Suggestion:</strong> {enhancement.suggestion}</Typography>
-                        <Typography variant="body2" color="text.secondary">{enhancement.explanation}</Typography>
+                        <Typography variant="body2" color="text.inherit">{enhancement.explanation}</Typography>
                       </Paper>
                     ))}
                   </CardContent>
@@ -1313,7 +1312,7 @@ function DocumentEvaluator() {
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
           Document Evaluator
         </Typography>
-        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.secondary' }}>
+        <Typography variant="subtitle1" align="center" sx={{ mb: 3, color: 'text.inherit' }}>
           Paste two texts to evaluate, find differences, changes, spelling errors and provide a final evaluation score based on the custom set total marks for evaluation using AI.
         </Typography>
 
@@ -1330,7 +1329,7 @@ function DocumentEvaluator() {
                 disabled={analyzing}
                 label="Paste the text for evaluation here"
                 placeholder="Paste or type the text to evaluate on..."
-                sx={{ '& .MuiInputBase-root': { fontFamily: 'monospace' } }}
+                sx={{ '& .MuiInputBase-root': { fontFamily: '' } }}
               />
             </Grid>
 
@@ -1345,7 +1344,7 @@ function DocumentEvaluator() {
                 disabled={analyzing}
                 label="Paste the correct key text for reference here"
                 placeholder="Paste or type the correct key text to refer to while evaluating..."
-                sx={{ '& .MuiInputBase-root': { fontFamily: 'monospace' } }}
+                sx={{ '& .MuiInputBase-root': { fontFamily: '' } }}
               />
             </Grid>
 
@@ -1490,13 +1489,13 @@ function EvaluationList() {
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Evaluation #{evaluation.id}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.inherit' }}>
                     Text A: {evaluation.text_a_preview}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.inherit' }}>
                     Text B: {evaluation.text_b_preview}
                   </Typography>
-                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.inherit' }}>
                     Created: {new Date(evaluation.created_at).toLocaleDateString()}
                   </Typography>
                   {evaluation.marks_obtained !== null && evaluation.marks_obtained !== undefined && (
@@ -1638,13 +1637,13 @@ function EnhancementList() {
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Enhancement #{enhancement.id}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.inherit' }}>
                     Original: {enhancement.original_text_preview}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 2, color: 'text.inherit' }}>
                     Enhanced: {enhancement.enhanced_text_preview}
                   </Typography>
-                  <Typography variant="caption" sx={{ mb: 2, color: 'text.secondary' }}>
+                  <Typography variant="caption" sx={{ mb: 2, color: 'text.inherit' }}>
                     Created: {new Date(enhancement.created_at).toLocaleDateString()}
                   </Typography>
                   <Box display="flex" alignItems="center" gap={1} mb={2}>
@@ -1772,11 +1771,11 @@ function EnhancementDetail() {
             {/* Original Text */}
             <Grid item xs={12} md={6}>
               <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Original Text
                 </Typography>
-                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {enhancement.original_text}
                 </Typography>
               </Paper>
@@ -1786,11 +1785,11 @@ function EnhancementDetail() {
             {isComplete && enhancement.enhanced_text && (
               <Grid item xs={12} md={6}>
                 <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
-                  <Typography variant="h6" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Enhanced Text
                   </Typography>
-                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
+                  <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {enhancement.enhanced_text}
                   </Typography>
                 </Paper>
@@ -1802,7 +1801,7 @@ function EnhancementDetail() {
               <Grid item xs={12}>
                 <Accordion>
                   <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <ErrorIcon color="warning" />
                       Errors Found ({enhancement.errors_found.length})
                     </Typography>
@@ -1821,7 +1820,7 @@ function EnhancementDetail() {
                             <Typography variant="body2" sx={{ mb: 1 }}>
                               <strong>Corrected:</strong> "{error.corrected}"
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="text.inherit">
                               {error.explanation}
                             </Typography>
                           </Card>
@@ -1838,7 +1837,7 @@ function EnhancementDetail() {
               <Grid item xs={12}>
                 <Accordion>
                   <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Typography variant="h6" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <EditIcon color="primary" />
                       Enhancement Suggestions ({enhancement.enhancements.length})
                     </Typography>
@@ -1854,7 +1853,7 @@ function EnhancementDetail() {
                             <Typography variant="body2" sx={{ mb: 1 }}>
                               <strong>Suggestion:</strong> {enh.suggestion}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="text.inherit">
                               {enh.explanation}
                             </Typography>
                           </Card>
