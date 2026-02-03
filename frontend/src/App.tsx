@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
-import { Typography, Button, Container, Box, Paper, LinearProgress, Alert, Card, CardContent, CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails, GlobalStyles } from '@mui/material';
+import { Typography, Button, Container, Box, Paper, LinearProgress, Alert,CardMedia, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Chip, Accordion, AccordionSummary, AccordionDetails, GlobalStyles } from '@mui/material';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import DescriptionIcon from '@mui/icons-material/Description';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -143,7 +143,7 @@ function UploadDocument() {
 
   return (
     <Container maxWidth="xl" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '70vh', px: 6 }}>
-      <Paper elevation={6} sx={{ p: 5, width: '100%', borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+      <Box sx={{ p: 5, width: '100%' }}>
         <Typography variant="h4" color="#0066ffff" fontWeight={700} align="center" gutterBottom>
           Upload Document
         </Typography>
@@ -208,7 +208,7 @@ function UploadDocument() {
             )}
           </Grid>
         </form>
-      </Paper>
+      </Box>
     </Container>
   );
 }
@@ -242,25 +242,25 @@ function DocumentList() {
         <Grid container spacing={4} justifyContent="center">
           {documents.map(doc => (
             <Grid item xs={12} sm={6} md={4} key={doc.id}>
-              <Card sx={{ borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <Box sx={{ minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', border: '1px solid #ddd', borderRadius: 4, p: 2 }}>
                 {doc.image_url && (doc.image_url.toLowerCase().endsWith('.pdf') ? (
-                  <CardContent sx={{ textAlign: 'center', pt: 4 }}>
+                  <Box sx={{ textAlign: 'center', pt: 4 }}>
                     <DescriptionIcon color="primary" sx={{ fontSize: 48, mb: 1 }} />
                     <Typography variant="body2">PDF File</Typography>
                     <Button href={doc.image_url} target="_blank" rel="noopener" variant="outlined" color="primary" sx={{ mt: 1 }}>
                       View PDF
                     </Button>
-                  </CardContent>
+                  </Box>
                 ) : (
                   <CardMedia
                     component="img"
                     height="180"
                     image={doc.image_url}
                     alt={doc.file_name}
-                    sx={{ objectFit: 'cover', borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                    sx={{ objectFit: 'cover', borderRadius: 2 }}
                   />
                 ))}
-                <CardContent>
+                <Box sx={{ mt: 2 }}>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>ID: {doc.id}</Typography>
                   <Typography variant="body2" sx={{ mb: 2, color: 'inherit' }}>
                     Extracted Text: {doc.extracted_text?.slice(0, 80) || 'None'}{doc.extracted_text && doc.extracted_text.length > 80 ? '...' : ''}
@@ -277,8 +277,8 @@ function DocumentList() {
                       Details
                     </Button>
                   </Box>
-                </CardContent>
-              </Card>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>
@@ -333,7 +333,7 @@ function DocumentDetail() {
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/list')} sx={{ mb: 3, fontWeight: 600 }} color="secondary" variant="outlined">
           Back to List
         </Button>
-        <Paper elevation={6} sx={{ p: 5, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+        <Box sx={{ p: 5 }}>
           <Grid container spacing={4}>
             <Grid item xs={12} md={5}>
               <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%">
@@ -355,9 +355,9 @@ function DocumentDetail() {
               <Typography variant="subtitle1" sx={{ mb: 1 }}><b>ID:</b> {doc.id}</Typography>
               <Box mt={2}>
                 <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 1 }}>Extracted Text</Typography>
-                <Paper variant="outlined" sx={{ background: '#f5f5f5', p: 2, borderRadius: 2, minHeight: 120 }}>
+                <Box sx={{ background: '#f5f5f5', p: 2, borderRadius: 2, minHeight: 120, border: '1px solid #ddd' }}>
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>{doc.extracted_text || 'None'}</Typography>
-                </Paper>
+                </Box>
               </Box>
               <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
                 <Button
@@ -384,7 +384,7 @@ function DocumentDetail() {
               </Box>
             </Grid>
           </Grid>
-        </Paper>
+        </Box>
         <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
           <DialogTitle>Delete Document</DialogTitle>
           <DialogContent>Are you sure you want to delete this document?</DialogContent>
@@ -449,18 +449,13 @@ function TextAnalysis() {
         px: 6
       }}
     >
-      <Paper
-        elevation={6}
+      <Box
         sx={{
           p: 8,
-          borderRadius: 6,
-          boxShadow: 6,
-          minWidth: '75%',
-          minHeight: '65vh',
+          width: '100%',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          background:'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)'
         }}
       >
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
@@ -472,11 +467,11 @@ function TextAnalysis() {
 
         <form onSubmit={handleAnalyze}>
           <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={30} md={26}>
               <Typography variant="h6" sx={{ mb: 2 }}>Text A</Typography>
               <TextField
                 multiline
-                rows={8}  // adjusted to match Document Evaluator
+                rows={12}  // increased from 8 to 12
                 fullWidth
                 value={extractedText}
                 onChange={(e) => setExtractedText(e.target.value)}
@@ -489,11 +484,11 @@ function TextAnalysis() {
               />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={30} md={26}>
               <Typography variant="h6" sx={{ mb: 2 }}>Text B</Typography>
               <TextField
                 multiline
-                rows={8} // adjusted to match Document Evaluator
+                rows={12} // increased from 8 to 12
                 fullWidth
                 value={correctText}
                 onChange={(e) => setCorrectText(e.target.value)}
@@ -552,7 +547,7 @@ function TextAnalysis() {
             </Alert>
           )}
         </form>
-      </Paper>
+      </Box>
     </Container>
   );
 }
@@ -623,7 +618,7 @@ function AnalysisDetail() {
           Back to Analysis List
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+        <Box sx={{ p: 4 }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Comparison Results
           </Typography>
@@ -640,7 +635,7 @@ function AnalysisDetail() {
           <Grid container spacing={3}>
             {/* Extracted Text */}
             <Grid item xs={12} md={4}>
-              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+              <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                 <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Text A
@@ -653,13 +648,13 @@ function AnalysisDetail() {
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {analysis.original_text}
                 </Typography>
-              </Paper>
+              </Box>
             </Grid>
 
             {/* Correct Reference Text */}
             {analysis.correct_text && (
               <Grid item xs={12} md={4}>
-                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                   <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Text B
@@ -672,7 +667,7 @@ function AnalysisDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.correct_text}
                   </Typography>
-                </Paper>
+                </Box>
               </Grid>
             )}
 
@@ -681,7 +676,7 @@ function AnalysisDetail() {
             {/* Preferred Text */}
             {analysis.analyzed_text && (
               <Grid item xs={12} md={analysis.correct_text ? 4 : 6}>
-                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                   <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Preferred Text
@@ -689,7 +684,7 @@ function AnalysisDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.analyzed_text}
                   </Typography>
-                </Paper>
+                </Box>
               </Grid>
             )}
 
@@ -712,7 +707,7 @@ function AnalysisDetail() {
             {/* Comparison Explanation */}
             {isComplete && analysis.comparison_explanation && (
               <Grid item xs={12}>
-                <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
+                <Box sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                   <Typography variant="h6" color={'purple'} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <DescriptionIcon color="primary" />
                     Comparison Explanation
@@ -720,11 +715,11 @@ function AnalysisDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {analysis.comparison_explanation}
                   </Typography>
-                </Paper>
+                </Box>
               </Grid>
             )}
           </Grid>
-        </Paper>
+        </Box>
 
         <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)}>
           <DialogTitle>Delete Analysis</DialogTitle>
@@ -789,7 +784,7 @@ function EvaluationDetail() {
           Back to Document Evaluator
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+        <Box sx={{ p: 4 }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Evaluation Results
           </Typography>
@@ -806,7 +801,7 @@ function EvaluationDetail() {
           <Grid container spacing={3}>
             {/* Text A */}
             <Grid item xs={12} md={6}>
-              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+              <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                 <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Text A
@@ -814,12 +809,12 @@ function EvaluationDetail() {
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {evaluation.text_a}
                 </Typography>
-              </Paper>
+              </Box>
             </Grid>
 
             {/* Text B */}
             <Grid item xs={12} md={6}>
-              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+              <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                 <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CheckCircleIcon color="success" />
                   Text B
@@ -827,7 +822,7 @@ function EvaluationDetail() {
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {evaluation.text_b}
                 </Typography>
-              </Paper>
+              </Box>
             </Grid>
 
             {/* Differences Found */}
@@ -844,7 +839,7 @@ function EvaluationDetail() {
                     <Grid container spacing={2}>
                       {evaluation.differences_found.map((difference: any, index: number) => (
                         <Grid item xs={12} key={index}>
-                          <Card variant="outlined" sx={{ p: 2 }}>
+                          <Box sx={{ p: 2, border: '1px solid #ddd', borderRadius: 2 }}>
                             <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
                               <Chip label={difference.type || 'Difference'} color="warning" size="small" />
                             </Box>
@@ -861,7 +856,7 @@ function EvaluationDetail() {
                             <Typography variant="body2" color="text.inherit">
                               {difference.explanation}
                             </Typography>
-                          </Card>
+                          </Box>
                         </Grid>
                       ))}
                     </Grid>
@@ -901,13 +896,13 @@ function EvaluationDetail() {
               
               return (
                 <Grid item xs={12}>
-                  <Paper 
-                    variant="outlined" 
+                  <Box 
                     sx={{ 
                       p: 3, 
                       mt: 3, 
                       backgroundColor, 
                       border: `2px solid ${borderColor}`,
+                      borderRadius: 2,
                       textAlign: 'center'
                     }}
                   >
@@ -920,7 +915,7 @@ function EvaluationDetail() {
                     <Typography variant="body2" sx={{ mt: 1, color: 'text.inherit' }}>
                       Text A scored {marks} marks out of {totalMarks} when compared to Text B
                     </Typography>
-                  </Paper>
+                  </Box>
                 </Grid>
               );
             })()}
@@ -928,7 +923,7 @@ function EvaluationDetail() {
             {/* Evaluation Summary */}
             {isComplete && evaluation.evaluation_summary && (
               <Grid item xs={12}>
-                <Paper variant="outlined" sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto' }}>
+                <Box sx={{ p: 3, mt: 3, backgroundColor: '#f9f9f9', maxHeight: 300, overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                   <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <DescriptionIcon color="primary" />
                     Evaluation Summary
@@ -936,11 +931,11 @@ function EvaluationDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {evaluation.evaluation_summary}
                   </Typography>
-                </Paper>
+                </Box>
               </Grid>
             )}
           </Grid>
-        </Paper>
+        </Box>
       </Box>
     </Container>
   );
@@ -992,16 +987,16 @@ function AnalysisList() {
         <Grid container spacing={4} justifyContent="center">
           {analyses.map(analysis => (
             <Grid item xs={12} sm={6} md={4} key={analysis.id}>
-              <Card sx={{ 
+              <Box sx={{ 
                 borderRadius: 4, 
-                boxShadow: 6, 
-                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', 
+                border: '1px solid #ddd',
                 minHeight: 200, 
                 display: 'flex', 
                 flexDirection: 'column', 
-                justifyContent: 'space-between' 
+                justifyContent: 'space-between',
+                p: 2
               }}>
-                <CardContent>
+                <Box>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Analysis #{analysis.id}
                   </Typography>
@@ -1029,8 +1024,8 @@ function AnalysisList() {
                   >
                     View Results
                   </Button>
-                </CardContent>
-              </Card>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>
@@ -1104,8 +1099,7 @@ function DocumentEnhancer() {
 
   return (
     <Container maxWidth="xl" sx={{ minHeight: '70vh', px: 6 }}>
-      <Card sx={{ mb: 3, backgroundColor: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)', boxShadow: 3, borderRadius: 4 }}>
-          <CardContent sx={{ p: 3 }}>
+      <Box sx={{ mb: 3, p: 3 }}>
             <Box p={2}>
               <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
                 Document Enhancer
@@ -1118,7 +1112,7 @@ function DocumentEnhancer() {
                     <TextField
                       label="Input Text"
                       multiline
-                      rows={8}
+                      rows={20}
                       fullWidth
                       value={text}
                       onChange={(e) => setText(e.target.value)}
@@ -1157,59 +1151,52 @@ function DocumentEnhancer() {
               )}
 
               {enhancedText && (
-                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
-                  <CardContent sx={{ p: 3 }}>
+                <Box sx={{ mt: 4, p: 3, border: '1px solid #ddd', borderRadius: 2 }}>
                     <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Enhanced Text
                     </Typography>
-                    <Paper variant="outlined" sx={{ p: 2, whiteSpace: 'pre-line', backgroundColor: '#f5f5f5' }}>
+                    <Box sx={{ p: 2, whiteSpace: 'pre-line', backgroundColor: '#f5f5f5', border: '1px solid #ddd', borderRadius: 2 }}>
                       {enhancedText}
-                    </Paper>
-                  </CardContent>
-                </Card>
+                    </Box>
+                </Box>
               )}
 
               {errorsFound.length > 0 && (
-                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
-                  <CardContent sx={{ p: 3 }}>
+                <Box sx={{ mt: 4, p: 3, border: '1px solid #ddd', borderRadius: 2 }}>
                     <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Errors Found ({errorsFound.length})
                     </Typography>
                     {errorsFound.map((error, index) => (
-                      <Paper key={index} variant="outlined" sx={{ p: 2, mb: 2 }}>
+                      <Box key={index} sx={{ p: 2, mb: 2, border: '1px solid #ddd', borderRadius: 2 }}>
                         <Typography variant="subtitle2" fontWeight={600}>
                           {error.type}
                         </Typography>
                         <Typography variant="body2"><strong>Original:</strong> {error.original}</Typography>
                         <Typography variant="body2"><strong>Corrected:</strong> {error.corrected}</Typography>
                         <Typography variant="body2" color="text.inherit">{error.explanation}</Typography>
-                      </Paper>
+                      </Box>
                     ))}
-                  </CardContent>
-                </Card>
+                </Box>
               )}
 
               {enhancements.length > 0 && (
-                <Card sx={{ mt: 4, backgroundColor: 'white', boxShadow: 3, borderRadius: 2 }}>
-                  <CardContent sx={{ p: 3 }}>
+                <Box sx={{ mt: 4, p: 3, border: '1px solid #ddd', borderRadius: 2 }}>
                     <Typography variant="h6" color={"purple"} fontWeight={600} gutterBottom>
                       Enhancement Suggestions ({enhancements.length})
                     </Typography>
                     {enhancements.map((enhancement, index) => (
-                      <Paper key={index} variant="outlined" sx={{ p: 2, mb: 2 }}>
+                      <Box key={index} sx={{ p: 2, mb: 2, border: '1px solid #ddd', borderRadius: 2 }}>
                         <Typography variant="subtitle2" fontWeight={600}>
                           {enhancement.type}
                         </Typography>
                         <Typography variant="body2"><strong>Suggestion:</strong> {enhancement.suggestion}</Typography>
                         <Typography variant="body2" color="text.inherit">{enhancement.explanation}</Typography>
-                      </Paper>
+                      </Box>
                     ))}
-                  </CardContent>
-                </Card>
+                </Box>
               )}
             </Box>
-          </CardContent>
-      </Card>
+      </Box>
     </Container>
   );
 }
@@ -1295,18 +1282,13 @@ function DocumentEvaluator() {
         px: 6
       }}
     >
-      <Paper
-        elevation={6}
+      <Box
         sx={{
           p: 8,
-          borderRadius: 6,
-          boxShadow: 6,
-          minWidth: '75%',
-          minHeight: '65vh',
+          width: '100%',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)'
         }}
       >
         <Typography variant="h4" color="primary" fontWeight={700} align="center" gutterBottom>
@@ -1318,11 +1300,11 @@ function DocumentEvaluator() {
 
         <form onSubmit={handleEvaluate}>
           <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={30} md={26}>
               <Typography variant="h6" sx={{ mb: 2 }}>Text A</Typography>
               <TextField
                 multiline
-                rows={8}
+                rows={12}
                 fullWidth
                 value={textA}
                 onChange={(e) => setTextA(e.target.value)}
@@ -1333,11 +1315,11 @@ function DocumentEvaluator() {
               />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={30} md={26}>
               <Typography variant="h6" sx={{ mb: 2 }}>Text B</Typography>
               <TextField
                 multiline
-                rows={8}
+                rows={12}
                 fullWidth
                 value={textB}
                 onChange={(e) => setTextB(e.target.value)}
@@ -1409,7 +1391,7 @@ function DocumentEvaluator() {
               </Alert>
             )}
           </form>
-      </Paper>
+      </Box>
     </Container>
   );
 }
@@ -1476,16 +1458,16 @@ function EvaluationList() {
         <Grid container spacing={4} justifyContent="center">
           {evaluations.map(evaluation => (
             <Grid item xs={12} sm={6} md={4} key={evaluation.id}>
-              <Card sx={{
+              <Box sx={{
                 borderRadius: 4,
-                boxShadow: 6,
-                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)',
+                border: '1px solid #ddd',
                 minHeight: 200,
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'space-between'
+                justifyContent: 'space-between',
+                p: 2
               }}>
-                <CardContent>
+                <Box>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Evaluation #{evaluation.id}
                   </Typography>
@@ -1499,7 +1481,7 @@ function EvaluationList() {
                     Created: {new Date(evaluation.created_at).toLocaleDateString()}
                   </Typography>
                   {evaluation.marks_obtained !== null && evaluation.marks_obtained !== undefined && (
-                    <Box sx={{ mb: 2, p: 1.5, backgroundColor: '#ffffffff', borderRadius: 2, textAlign: 'center' }}>
+                    <Box sx={{ mb: 2, p: 1.5, backgroundColor: '#ffffffff', borderRadius: 2, border: '1px solid #eee', textAlign: 'center' }}>
                       <Typography variant="h6" fontWeight={700} sx={{ color: 'blue' }}>
                         Score: {evaluation.marks_obtained}/{evaluation.total_marks || 10}
                       </Typography>
@@ -1533,8 +1515,8 @@ function EvaluationList() {
                       Delete
                     </Button>
                   </Box>
-                </CardContent>
-              </Card>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>
@@ -1624,16 +1606,16 @@ function EnhancementList() {
         <Grid container spacing={4} justifyContent="center">
           {enhancements.map(enhancement => (
             <Grid item xs={12} sm={6} md={4} key={enhancement.id}>
-              <Card sx={{
+              <Box sx={{
                 borderRadius: 4,
-                boxShadow: 6,
-                background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)',
+                border: '1px solid #ddd',
                 minHeight: 200,
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'space-between'
+                justifyContent: 'space-between',
+                p: 2
               }}>
-                <CardContent>
+                <Box>
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
                     Enhancement #{enhancement.id}
                   </Typography>
@@ -1674,8 +1656,8 @@ function EnhancementList() {
                       Delete
                     </Button>
                   </Box>
-                </CardContent>
-              </Card>
+                </Box>
+              </Box>
             </Grid>
           ))}
         </Grid>
@@ -1753,7 +1735,7 @@ function EnhancementDetail() {
           Back to Enhancement List
         </Button>
 
-        <Paper elevation={6} sx={{ p: 4, borderRadius: 4, boxShadow: 6, background: 'linear-gradient(90deg, #ffffffff 0%, #d1d1d1ff 100%)' }}>
+        <Box sx={{ p: 4 }}>
           <Typography variant="h4" color="primary" fontWeight={700} gutterBottom>
             Document Enhancement Results
           </Typography>
@@ -1770,7 +1752,7 @@ function EnhancementDetail() {
           <Grid container spacing={3}>
             {/* Original Text */}
             <Grid item xs={12} md={6}>
-              <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+              <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                 <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <DescriptionIcon color="primary" />
                   Original Text
@@ -1778,13 +1760,13 @@ function EnhancementDetail() {
                 <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                   {enhancement.original_text}
                 </Typography>
-              </Paper>
+              </Box>
             </Grid>
 
             {/* Enhanced Text */}
             {isComplete && enhancement.enhanced_text && (
               <Grid item xs={12} md={6}>
-                <Paper variant="outlined" sx={{ p: 3, height: '400px', overflow: 'auto' }}>
+                <Box sx={{ p: 3, height: '400px', overflow: 'auto', border: '1px solid #ddd', borderRadius: 2 }}>
                   <Typography variant="h6" color={"purple"} fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CheckCircleIcon color="success" />
                     Enhanced Text
@@ -1792,7 +1774,7 @@ function EnhancementDetail() {
                   <Typography variant="body1" sx={{ whiteSpace: 'pre-line', color: 'text.inherit' }}>
                     {enhancement.enhanced_text}
                   </Typography>
-                </Paper>
+                </Box>
               </Grid>
             )}
 
@@ -1810,7 +1792,7 @@ function EnhancementDetail() {
                     <Grid container spacing={2}>
                       {enhancement.errors_found.map((error: any, index: number) => (
                         <Grid item xs={12} key={index}>
-                          <Card variant="outlined" sx={{ p: 2 }}>
+                          <Box sx={{ p: 2, border: '1px solid #ddd', borderRadius: 2 }}>
                             <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
                               <Chip label={error.type || 'Error'} color="warning" size="small" />
                             </Box>
@@ -1823,7 +1805,7 @@ function EnhancementDetail() {
                             <Typography variant="body2" color="text.inherit">
                               {error.explanation}
                             </Typography>
-                          </Card>
+                          </Box>
                         </Grid>
                       ))}
                     </Grid>
@@ -1846,7 +1828,7 @@ function EnhancementDetail() {
                     <Grid container spacing={2}>
                       {enhancement.enhancements.map((enh: any, index: number) => (
                         <Grid item xs={12} key={index}>
-                          <Card variant="outlined" sx={{ p: 2 }}>
+                          <Box sx={{ p: 2, border: '1px solid #ddd', borderRadius: 2 }}>
                             <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
                               <Chip label={enh.type || 'Enhancement'} color="primary" size="small" />
                             </Box>
@@ -1856,7 +1838,7 @@ function EnhancementDetail() {
                             <Typography variant="body2" color="text.inherit">
                               {enh.explanation}
                             </Typography>
-                          </Card>
+                          </Box>
                         </Grid>
                       ))}
                     </Grid>
@@ -1865,7 +1847,7 @@ function EnhancementDetail() {
               </Grid>
             )}
           </Grid>
-        </Paper>
+        </Box>
       </Box>
     </Container>
   );
@@ -1877,7 +1859,7 @@ function App() {
       <ScrollToTop />
       <GlobalStyles styles={{
         html: { height: '100%' },
-        body: { margin: 0, minHeight: '250%', height: '220%', background: 'linear-gradient(45deg, #300047ff, #08000cff)' },
+        body: { margin: 0, minHeight: '250%', height: '220%', background: '#ffffff' },
         '#root': { height: '100%' }
       }} />
 
