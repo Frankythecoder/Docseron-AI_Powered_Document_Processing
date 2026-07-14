@@ -15,6 +15,7 @@
   "devDependencies": {
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^4.0.0",
+    "baseline-browser-mapping": "^2.10.43",
     "vite": "^4.0.0"
   },
   "scripts": {

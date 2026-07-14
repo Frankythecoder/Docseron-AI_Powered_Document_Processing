@@ -403,12 +403,24 @@ def evaluate_texts(request):
                 )
 
                 # Start the evaluation task
-                task = tasks.evaluate_texts_with_openai.delay(evaluation.id)
+                try:
+                    task = tasks.evaluate_texts_with_openai.delay(evaluation.id)
+                except Exception as e:
+                    # Return full exception message to help debug 500s
+                    return http.JsonResponse(
+                        {
+                            'error': 'Failed to enqueue evaluation task',
+                            'details': str(e),
+                            'evaluation_id': evaluation.id,
+                        },
+                        status=500,
+                    )
 
                 return http.JsonResponse({
                     'task_id': task.id,
                     'evaluation_id': evaluation.id
                 })
+
 
             else:
                 return http.JsonResponse({'error': 'Both text_a and text_b are required'}, status=400)

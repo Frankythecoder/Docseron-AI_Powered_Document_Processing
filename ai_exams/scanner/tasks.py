@@ -37,28 +37,42 @@ AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
 AWS_REGION = os.getenv('AWS_REGION')
 AWS_S3_BUCKET = os.getenv('AWS_S3_BUCKET')
 
-# Initialize AWS Textract client
-textract_client = boto3.client(
+# Lazily initialize AWS clients so that importing this module doesn't crash
+# (important when you only need OpenAI endpoints).
+
+def _get_textract_client():
+    if not AWS_REGION:
+        raise ValueError("AWS_REGION is not set")
+    return boto3.client(
         'textract',
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
-        region_name=AWS_REGION
+        region_name=AWS_REGION,
     )
 
-# Initialize AWS S3 client
-s3_client = boto3.client(
+
+def _get_s3_client():
+    if not AWS_REGION:
+        raise ValueError("AWS_REGION is not set")
+    return boto3.client(
         's3',
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
-        region_name=AWS_REGION
+        region_name=AWS_REGION,
     )
 
+
 def upload_file_to_s3(file):
+    if not AWS_S3_BUCKET:
+        raise ValueError("AWS_S3_BUCKET is not set")
+
+    s3_client = _get_s3_client()
     s3_bucket_name = AWS_S3_BUCKET
     file_name = file.name
-    
+
     s3_client.upload_fileobj(file, s3_bucket_name, file_name)
     return f'https://{s3_bucket_name}.s3.amazonaws.com/{file_name}'
+
 
 @celery.shared_task
 def process_document(document_id):
@@ -84,6 +98,7 @@ def process_document(document_id):
     return document_id
 
 def extract_text_from_image(image):
+    textract_client = _get_textract_client()
     with image.open('rb') as document:
         response = textract_client.detect_document_text(Document={'Bytes': document.read()})
     
@@ -95,6 +110,7 @@ def extract_text_from_image(image):
     return extracted_text
 
 def extract_text_from_pdf(pdf):
+    textract_client = _get_textract_client()
     s3_bucket_name = AWS_S3_BUCKET
     s3_key = pdf.name  # Use the file name directly
     
