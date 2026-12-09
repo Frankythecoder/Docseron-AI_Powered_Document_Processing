@@ -3,7 +3,7 @@
 import os
 import sys
 
-
+#main
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ai_exams.settings')
